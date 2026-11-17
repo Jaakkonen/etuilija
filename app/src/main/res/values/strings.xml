@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Etuilija</string>
+    <string name="hce_service_desc">Etuilija kanta-asiakaspalvelu (S-Bonus &amp; K-Plussa)</string>
+    <string name="aid_group_desc">Etuilija kanta-asiakaskortit</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<host-apdu-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/hce_service_desc"
+    android:requireDeviceUnlock="false">
+
+    <!-- Category 'other' allows passive background routing alongside Google Wallet without replacing it as default payment -->
+    <aid-group
+        android:category="other"
+        android:description="@string/aid_group_desc">
+        
+        <!-- S-Bonus Application Identifier (S-ryhmä) -->
+        <aid-filter android:name="A0000003790000" />
+
+        <!-- K-Plussa Application Identifier (Kesko) -->
+        <aid-filter android:name="A0000007090100" />
+        <aid-filter android:name="A00000070901" />
+
+    </aid-group>
+</host-apdu-service>
