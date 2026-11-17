@@ -1,54 +1,66 @@
 # Etuilija
 
-**Etuilija** on avoimen lähdekoodin kevyt ja passiivinen kanta-asiakaskorttien emulointi- ja hallintasovellus Androidille.
+**Etuilija** is an open-source, lightweight, passive loyalty card emulation and management application for Android.
 
-Sovellus mahdollistaa suomalaisten päivittäistavarakauppojen kanta-asiakasetujen rekisteröinnin ilman raskaiden pankki- ja kauppasovellusten jatkuvaa avaamista kassalla.
-
----
-
-## Ominaisuudet
-
-- **S-Etukortti (NFC / HCE):** Emuloi S-Etukorttia taustalla Androidin Host Card Emulation -rajapinnan (`HostApduService`) kautta. Rekisteröity kategoriaan `other`, joten se toimii automaattisesti taustalla ilman, että Google Walletia / Google Payta tarvitsee vaihtaa pois oletusmaksutavasta.
-- **K-Plussa (NFC / HCE):** Emuloi K-Plussaa samanaikaisesti samasta taustapalvelusta ilman ristiriitoja.
-- **Lidl Plus (QR-koodi):**
-  - Luo tarkan, korkeakontrastisen QR-koodin kassapäätteen 2D-lukijaa varten.
-  - Tuonti valmiista kuvasta / kuvakaappauksesta (galleria).
-  - Tuonti kameralla ottamalla kuva koodista.
-  - Manuaalinen syöttö näppäimistöllä.
-- **Moderni Material 3 UI:** Toteutettu Jetpack Composella, tukee dynaamisia teemoja (Material You / Dynamic Colors) ja tummaa/vaaleaa tilaa.
-- **Minimaaliset riippuvuudet:** Ei mainoskirjastoja, analytiikkaa tai taustaseurantaa. QR-koodit käsitellään puhtaalla ZXing-kirjastolla.
+It enables registering Finnish retail loyalty perks (S-Etukortti, K-Plussa, Lidl Plus) seamlessly at checkout without opening heavy banking or chain apps.
 
 ---
 
-## Miten NFC-emulointi toimii?
+## Features
 
-1. Syötä kanta-asiakaskorttisi numero kerran Etuilija-sovellukseen (löytyy fyysisen kortin taustapuolelta viivakoodin alta: S-Etukortti alkaa `600407...` ja K-Plussa `6006...`).
-2. Tämän jälkeen sovellusta **ei tarvitse enää avata kassalla**.
-3. Varmista, että puhelimen NFC on päällä ja näytössä on taustavalo herätettynä (tai lukitus avattuna).
-4. Vie puhelin kaupan maksupäätteelle:
-   - S-ryhmän päätteellä puhelin vastaa S-Bonus AID:hen (`A0000003790000`) ja lähettää jäsennumeron SFI 2 -tietueessa.
-   - K-ryhmän päätteellä puhelin vastaa Plussa AID:hen (`A0000007090100`).
-   - Tämän jälkeen maksupääte kuittaa edun rekisteröidyksi ja siirtyy normaaliin lähimaksuun Google Walletin kautta.
+- **S-Etukortti (NFC / HCE):** Emulates S-Etukortti in the background via Android Host Card Emulation (`HostApduService`). Declared in `category="other"`, allowing it to run passively in the background without displacing Google Wallet / Google Pay as your default contactless payment method.
+- **K-Plussa (NFC / HCE):** Emulates K-Plussa concurrently from the exact same background service without collisions.
+- **Lidl Plus (QR Code):**
+  - High-contrast 2D QR code generator formatted for retail optical scanners.
+  - Import via image/screenshot from gallery.
+  - Import via camera snapshot.
+  - Manual 18-digit card code entry.
+- **Modern Material 3 UI:** Built using Jetpack Compose with Material You (Dynamic Colors) and dark/light theme support.
+- **Bilingual Localization:** Fully localized in English and Finnish, automatically adapting to the system locale.
+- **Minimal Dependencies:** Zero tracking, zero analytics, zero ad SDKs. QR operations run on pure ZXing Core.
 
 ---
 
-## Testit
+## How Passive NFC Emulation Works
 
-Projektissa on kattavat yksikkö-, integraatio- ja ominaisuuspohjaiset (property-based) testit:
-- `ApduProtocolTest`: APDU-kehysten, AID-tunnisteiden ja BCD-enkoodauksen yksikkötestit.
-- `HceFlowIntegrationTest`: Päätteen monivaiheisten ISO 7816-4 APDU -dialogien (SELECT AID, PPSE, READ RECORD SFI 1 & SFI 2) integraatiotestit.
-- `CardProviderPropertyTest`: Jqwik-pohjaiset generatiiviset ominaisuustestit (1000 iteraatiota per sääntö).
-- `QrUtilsTest`: QR-koodin luonti- ja purkumatriisin testit.
+1. Enter your card numbers once into Etuilija (found on the reverse side of your physical cards under the barcode: S-Etukortti begins with `600407...`, K-Plussa begins with `6006...`).
+2. After this, you **never need to open the app again at checkout**.
+3. Ensure NFC is enabled and your device screen backlight is on (or phone unlocked).
+4. Tap the phone against the store terminal:
+   - At S-Group terminals (Prisma, S-Market), the terminal selects S-Bonus AID (`A0000003790000`) and reads the customer ID in record SFI 2.
+   - At K-Group terminals (K-Citymarket, K-Market), the terminal selects K-Plussa AID (`A0000007090100`).
+   - The terminal registers your loyalty points, beeps "Bonus / Plussa OK", and proceeds to standard EMV payment via Google Wallet.
 
-Aja testit komennolla:
+---
+
+## Screenshots
+
+| Main Loyalty Hub | Lidl Plus QR Generator |
+| :---: | :---: |
+| ![Main Screen](docs/screenshots/main_screen.png) | ![Lidl Plus QR](docs/screenshots/lidl_qr_dialog.png) |
+
+---
+
+## Testing
+
+The project includes unit, integration, and property-based test suites:
+- `ApduProtocolTest`: Unit tests for APDU frames, AID recognition, and BCD card payload generation.
+- `HceFlowIntegrationTest`: End-to-end integration tests simulating terminal ISO 7816-4 sessions (PPSE, SELECT AID, READ RECORD SFI 1 & SFI 2).
+- `CardProviderPropertyTest`: Jqwik-based generative property tests (1,000 iterations per property for sanitization and validation).
+- `QrUtilsTest`: BitMatrix generation and round-trip pixel decoding tests.
+
+Run tests:
 ```bash
 ./gradlew test
 ```
 
-## Käännös
+---
 
-Käännä APK:t komennolla:
+## Building & Releases
+
+Compile APKs:
 ```bash
 ./gradlew assembleRelease
 ```
-Valmiit APK-paketit löytyvät hakemistosta `app/build/outputs/apk/`.
+Generated APKs are located at `app/build/outputs/apk/release/app-release.apk`.
+Pre-built binaries are also available on [GitHub Releases](https://github.com/Jaakkonen/etuilija/releases).

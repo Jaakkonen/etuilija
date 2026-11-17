@@ -1,0 +1,39 @@
+<resources>
+    <string name="app_name">Etuilija</string>
+    <string name="hce_service_desc">Etuilija kanta-asiakaspalvelu (S-Bonus &amp; K-Plussa)</string>
+    <string name="aid_group_desc">Etuilija kanta-asiakaskortit</string>
+
+    <!-- Main Screen -->
+    <string name="hce_active_title">Passiivinen taustaemulointi aktiivinen</string>
+    <string name="hce_active_desc">Sovellusta ei tarvitse avata kassalla. Herätä puhelimen näyttö ja vie se maksupäätteelle S- tai K-kaupassa.</string>
+
+    <!-- Card Items -->
+    <string name="s_bonus_title">S-Etukortti</string>
+    <string name="s_bonus_subtitle">Lähiluenta Prismoissa ja S-Marketeissa (NFC / HCE)</string>
+    <string name="s_bonus_placeholder">Esim. 6004070000000000</string>
+
+    <string name="k_plussa_title">K-Plussa</string>
+    <string name="k_plussa_subtitle">Lähiluenta K-Citymarketeissa ja K-kaupoissa (NFC / HCE)</string>
+    <string name="k_plussa_placeholder">Esim. 6006000000000000</string>
+
+    <string name="card_number_label">Kortin / viivakoodin numero</string>
+
+    <!-- Lidl Plus -->
+    <string name="lidl_title">Lidl Plus (QR-koodi)</string>
+    <string name="lidl_subtitle">Skannattava QR-koodi kassapäätteellä</string>
+    <string name="lidl_number_label">Lidl Plus korttinumero (18 numeroa)</string>
+    <string name="lidl_number_placeholder">Esim. 770000000000000000</string>
+    <string name="btn_camera">Kamera</string>
+    <string name="btn_gallery">Kuva</string>
+    <string name="btn_show_qr">Näytä</string>
+
+    <!-- Dialog & Toasts -->
+    <string name="dialog_close">Sulje</string>
+    <string name="dialog_qr_title">Lidl Plus QR</string>
+    <string name="qr_generate_failed">QR-koodin luonti epäonnistui</string>
+    <string name="toast_qr_scanned_image">Lidl QR-koodi luettu onnistuneesti kuvasta!</string>
+    <string name="toast_no_qr_in_image">Kuvasta ei löytynyt luettavaa QR-koodia</string>
+    <string name="toast_image_error">Virhe kuvan avaamisessa: %1$s</string>
+    <string name="toast_qr_camera_scanned">Kamerasta luettu: %1$s</string>
+    <string name="toast_no_qr_camera">Kameran kuvasta ei tunnistettu QR-koodia</string>
+</resources>

@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -48,7 +49,7 @@ class MainActivity : ComponentActivity() {
                         TopAppBar(
                             title = {
                                 Text(
-                                    "Etuilija",
+                                    stringResource(R.string.app_name),
                                     fontWeight = FontWeight.Bold
                                 )
                             },
@@ -97,12 +98,12 @@ fun MainScreen(modifier: Modifier = Modifier) {
                     val clean = CardProvider.sanitize(result)
                     lidlNumber = clean
                     repository.saveCardNumber(CardProvider.LIDL_PLUS, clean)
-                    Toast.makeText(context, "Lidl QR koodi luettu onnistuneesti!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.toast_qr_scanned_image), Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(context, "Kuvasta ei löytynyt luettavaa QR-koodia", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, context.getString(R.string.toast_no_qr_in_image), Toast.LENGTH_LONG).show()
                 }
             } catch (e: Exception) {
-                Toast.makeText(context, "Virhe kuvan avaamisessa: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.toast_image_error, e.message ?: ""), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -117,9 +118,9 @@ fun MainScreen(modifier: Modifier = Modifier) {
                 val clean = CardProvider.sanitize(result)
                 lidlNumber = clean
                 repository.saveCardNumber(CardProvider.LIDL_PLUS, clean)
-                Toast.makeText(context, "Kamerasta luettu: $clean", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.toast_qr_camera_scanned, clean), Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(context, "Kameran kuvasta ei tunnistettu QR-koodia", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, context.getString(R.string.toast_no_qr_camera), Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -151,14 +152,14 @@ fun MainScreen(modifier: Modifier = Modifier) {
                 Spacer(modifier = Modifier.width(16.dp))
                 Column {
                     Text(
-                        "Passiivinen taustaemulointi aktiivinen",
+                        stringResource(R.string.hce_active_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        "Sovellusta ei tarvitse avata kassalla. Herätä puhelimen näyttö ja vie se maksupäätteelle.",
+                        stringResource(R.string.hce_active_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
@@ -168,11 +169,11 @@ fun MainScreen(modifier: Modifier = Modifier) {
 
         // 1. S-Etukortti Card
         LoyaltyCardItem(
-            title = "S-Etukortti",
-            subtitle = "Lähiluenta Prismoissa ja S-Marketeissa",
+            title = stringResource(R.string.s_bonus_title),
+            subtitle = stringResource(R.string.s_bonus_subtitle),
             icon = Icons.Default.CreditCard,
             value = sBonusNumber,
-            placeholder = "Esim. 6004070000000000",
+            placeholder = stringResource(R.string.s_bonus_placeholder),
             onValueChange = {
                 sBonusNumber = it
                 repository.saveCardNumber(CardProvider.S_BONUS, it)
@@ -181,11 +182,11 @@ fun MainScreen(modifier: Modifier = Modifier) {
 
         // 2. K-Plussa Card
         LoyaltyCardItem(
-            title = "K-Plussa",
-            subtitle = "Lähiluenta K-Citymarketeissa ja K-kaupoissa",
+            title = stringResource(R.string.k_plussa_title),
+            subtitle = stringResource(R.string.k_plussa_subtitle),
             icon = Icons.Default.Loyalty,
             value = plussaNumber,
-            placeholder = "Esim. 6006000000000000",
+            placeholder = stringResource(R.string.k_plussa_placeholder),
             onValueChange = {
                 plussaNumber = it
                 repository.saveCardNumber(CardProvider.K_PLUSSA, it)
@@ -209,12 +210,12 @@ fun MainScreen(modifier: Modifier = Modifier) {
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
-                            "Lidl Plus (QR-koodi)",
+                            stringResource(R.string.lidl_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            "Skannattava QR-koodi kassapäätteellä",
+                            stringResource(R.string.lidl_subtitle),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -228,8 +229,8 @@ fun MainScreen(modifier: Modifier = Modifier) {
                         lidlNumber = it
                         repository.saveCardNumber(CardProvider.LIDL_PLUS, it)
                     },
-                    label = { Text("Lidl Plus korttinumero (18 numeroa)") },
-                    placeholder = { Text("Esim. 770000000000000000") },
+                    label = { Text(stringResource(R.string.lidl_number_label)) },
+                    placeholder = { Text(stringResource(R.string.lidl_number_placeholder)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
@@ -247,7 +248,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
                     ) {
                         Icon(Icons.Default.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Kamera", style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(R.string.btn_camera), style = MaterialTheme.typography.labelMedium)
                     }
 
                     FilledTonalButton(
@@ -256,7 +257,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
                     ) {
                         Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Kuva", style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(R.string.btn_gallery), style = MaterialTheme.typography.labelMedium)
                     }
 
                     if (lidlNumber.isNotBlank()) {
@@ -266,7 +267,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
                         ) {
                             Icon(Icons.Default.QrCode, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Näytä", style = MaterialTheme.typography.labelMedium)
+                            Text(stringResource(R.string.btn_show_qr), style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }
@@ -284,12 +285,12 @@ fun MainScreen(modifier: Modifier = Modifier) {
             onDismissRequest = { showLidlQrDialog = false },
             confirmButton = {
                 TextButton(onClick = { showLidlQrDialog = false }) {
-                    Text("Sulje")
+                    Text(stringResource(R.string.dialog_close))
                 }
             },
             title = {
                 Text(
-                    "Lidl Plus QR",
+                    stringResource(R.string.dialog_qr_title),
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.titleLarge
                 )
@@ -314,7 +315,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
                             )
                         }
                     } else {
-                        Text("QR-koodin luonti epäonnistui")
+                        Text(stringResource(R.string.qr_generate_failed))
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
@@ -369,7 +370,7 @@ fun LoyaltyCardItem(
             OutlinedTextField(
                 value = value,
                 onValueChange = onValueChange,
-                label = { Text("Kortin / viivakoodin numero") },
+                label = { Text(stringResource(R.string.card_number_label)) },
                 placeholder = { Text(placeholder) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth(),
