@@ -2,38 +2,53 @@
     <string name="app_name">Etuilija</string>
     <string name="hce_service_desc">Etuilija Loyalty Service (S-Bonus &amp; K-Plussa)</string>
     <string name="aid_group_desc">Etuilija Loyalty Cards</string>
+    <string name="tile_lidl_qr">Lidl Plus QR</string>
 
-    <!-- Main Screen -->
-    <string name="hce_active_title">Passive background emulation active</string>
-    <string name="hce_active_desc">No need to open the app at checkout. Simply wake your screen and tap the payment terminal at S- or K-stores.</string>
+    <!-- Main Screen Header -->
+    <string name="hce_active_title">Passive Emulation Active</string>
+    <string name="hce_active_desc">Tap phone to checkout terminal when screen is on. Google Wallet remains default for payments.</string>
+    <string name="nfc_status_ready">NFC READY</string>
 
-    <!-- Card Items -->
+    <!-- Card Brand Details -->
     <string name="s_bonus_title">S-Etukortti</string>
-    <string name="s_bonus_subtitle">Contactless bonus at Prisma and S-market (NFC / HCE)</string>
-    <string name="s_bonus_placeholder">e.g. 6004070000000000</string>
+    <string name="s_bonus_subtitle">Prisma, S-Market, Sale (NFC / HCE)</string>
+    <string name="s_bonus_placeholder">6004 07xx xxxx xxxx xx</string>
 
     <string name="k_plussa_title">K-Plussa</string>
-    <string name="k_plussa_subtitle">Contactless Plussa at K-Citymarket and K-stores (NFC / HCE)</string>
-    <string name="k_plussa_placeholder">e.g. 6006000000000000</string>
+    <string name="k_plussa_subtitle">K-Citymarket, K-Supermarket (NFC / HCE)</string>
+    <string name="k_plussa_placeholder">6006 xxxx xxxx xxxx</string>
 
-    <string name="card_number_label">Card / Barcode number</string>
+    <string name="lidl_title">Lidl Plus</string>
+    <string name="lidl_subtitle">Optical QR Barcode for Register Scanner</string>
+    <string name="lidl_number_label">18-Digit Card Number</string>
+    <string name="lidl_number_placeholder">77xx xxxx xxxx xxxx xx</string>
 
-    <!-- Lidl Plus -->
-    <string name="lidl_title">Lidl Plus (QR Code)</string>
-    <string name="lidl_subtitle">Scannable QR code for checkout scanner</string>
-    <string name="lidl_number_label">Lidl Plus card number (18 digits)</string>
-    <string name="lidl_number_placeholder">e.g. 770000000000000000</string>
-    <string name="btn_camera">Camera</string>
-    <string name="btn_gallery">Image</string>
-    <string name="btn_show_qr">Show</string>
+    <!-- Card Actions & States -->
+    <string name="card_number_label">Loyalty Card Number</string>
+    <string name="status_configured">ACTIVE &amp; READY</string>
+    <string name="status_not_set">TAP TO SET UP</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Remove</string>
+    <string name="action_save">Save Card</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_scan_camera">Scan Camera</string>
+    <string name="action_scan_image">Scan Image</string>
+    <string name="btn_show_qr">Show QR Code</string>
+
+    <!-- Validation -->
+    <string name="validation_valid">Valid card format</string>
+    <string name="validation_invalid">Check number length or prefix</string>
 
     <!-- Dialog & Toasts -->
     <string name="dialog_close">Close</string>
-    <string name="dialog_qr_title">Lidl Plus QR</string>
+    <string name="dialog_qr_title">Lidl Plus Checkout QR</string>
+    <string name="dialog_qr_hint">Hold near the 2D optical scanner at checkout. Screen brightness is boosted automatically.</string>
     <string name="qr_generate_failed">Failed to generate QR code</string>
-    <string name="toast_qr_scanned_image">Lidl QR code successfully scanned from image!</string>
-    <string name="toast_no_qr_in_image">No readable QR code found in image</string>
-    <string name="toast_image_error">Error opening image: %1$s</string>
-    <string name="toast_qr_camera_scanned">Scanned from camera: %1$s</string>
-    <string name="toast_no_qr_camera">No QR code recognized in camera photo</string>
+    <string name="toast_card_saved">%1$s saved successfully!</string>
+    <string name="toast_card_deleted">%1$s removed</string>
+    <string name="toast_qr_scanned_image">Barcode scanned from image: %1$s</string>
+    <string name="toast_no_qr_in_image">No readable barcode or QR code found in image</string>
+    <string name="toast_image_error">Error reading image: %1$s</string>
+    <string name="toast_qr_camera_scanned">Scanned: %1$s</string>
+    <string name="toast_no_qr_camera">No barcode or QR code recognized from camera</string>
 </resources>

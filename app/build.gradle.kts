@@ -7,7 +7,7 @@ plugins {
 android {
     namespace = "fi.jaakkonen.etuilija"
     compileSdk = 35
-    buildToolsVersion = "37.0.0"
+    buildToolsVersion = "34.0.0"
 
     defaultConfig {
         applicationId = "fi.jaakkonen.etuilija"

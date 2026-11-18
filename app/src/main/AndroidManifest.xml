@@ -38,6 +38,18 @@
                 android:resource="@xml/apduservice" />
         </service>
 
+        <!-- Quick Settings Tile for instant Lidl Plus QR display -->
+        <service
+            android:name=".tile.LidlQrTileService"
+            android:exported="true"
+            android:icon="@android:drawable/ic_menu_camera"
+            android:label="@string/tile_lidl_qr"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
     </application>
 
 </manifest>
