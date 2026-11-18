@@ -47,7 +47,7 @@ class ApduProtocolTest {
         val record = ApduProtocol.buildSfi2CardRecord(card)
 
         // Must start with 70 0C DF 66 09
-        val hex = ByteArrayExt.run { record.toHex() }
+        val hex = record.toHex()
         assertTrue(hex.startsWith("700CDF6609"))
         // Must end with 9000
         assertTrue(hex.endsWith("9000"))
@@ -60,8 +60,51 @@ class ApduProtocolTest {
         val card = "6006123456789012"
         val record = ApduProtocol.buildRawPlussaResponse(card)
 
-        val hex = ByteArrayExt.run { record.toHex() }
+        val hex = record.toHex()
         assertTrue(hex.startsWith("7017DF7414"))
         assertTrue(hex.endsWith("9000"))
+    }
+
+    @Test
+    fun plussaResponseMatchesDeclaredTlvLengths() {
+        val record = ApduProtocol.buildRawPlussaResponse("6006123456789012")
+        // 70 <len> DF74 <len> <value> 90 00
+        assertEquals(0x70, record[0].toInt() and 0xFF)
+        val outerLength = record[1].toInt() and 0xFF
+        val innerLength = record[4].toInt() and 0xFF
+        assertEquals(record.size - 2 - 2, outerLength)
+        assertEquals(outerLength - 3, innerLength)
+        assertEquals("6006123456789012", record.copyOfRange(6, 14).toHex())
+    }
+
+    @Test
+    fun plussaResponseHandlesOddAndOverlongInput() {
+        val expectedSize = ApduProtocol.buildRawPlussaResponse("6006123456789012").size
+        assertEquals(expectedSize, ApduProtocol.buildRawPlussaResponse("60061234567890123").size)
+        assertEquals(expectedSize, ApduProtocol.buildRawPlussaResponse("600").size)
+        assertEquals(expectedSize, ApduProtocol.buildRawPlussaResponse("").size)
+    }
+
+    @Test
+    fun sBonusRecordPadsWithF() {
+        val hex = ApduProtocol.buildSfi2CardRecord("6004071234").toHex()
+        assertEquals("700CDF6609" + "6004071234FFFFFFFF" + "9000", hex)
+    }
+
+    @Test
+    fun extractAidRejectsTruncatedCommands() {
+        assertEquals("", ApduProtocol.extractAidHex(ApduProtocol.hexToBytes("00A40400")))
+        assertEquals("", ApduProtocol.extractAidHex(ApduProtocol.hexToBytes("00A4040007A000")))
+        assertEquals("", ApduProtocol.extractAidHex(ApduProtocol.hexToBytes("00A4040000")))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun hexToBytesRejectsOddLength() {
+        ApduProtocol.hexToBytes("ABC")
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun hexToBytesRejectsNonHex() {
+        ApduProtocol.hexToBytes("ZZ")
     }
 }

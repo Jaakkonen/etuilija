@@ -2,44 +2,47 @@ package fi.jaakkonen.etuilija.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import fi.jaakkonen.etuilija.model.CardOrder
 import fi.jaakkonen.etuilija.model.CardProvider
 
-class LoyaltyCardRepository(context: Context) {
-    private val prefs: SharedPreferences =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+/** Minimal key-value abstraction so the repository can be unit tested without Android. */
+interface KeyValueStore {
+    fun getString(key: String): String?
+    fun putString(key: String, value: String)
+    fun remove(key: String)
+}
+
+class SharedPreferencesStore(private val prefs: SharedPreferences) : KeyValueStore {
+    override fun getString(key: String): String? = prefs.getString(key, null)
+    override fun putString(key: String, value: String) = prefs.edit().putString(key, value).apply()
+    override fun remove(key: String) = prefs.edit().remove(key).apply()
+}
+
+class LoyaltyCardRepository(private val store: KeyValueStore) {
+
+    constructor(context: Context) : this(
+        SharedPreferencesStore(context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE))
+    )
 
     companion object {
         const val PREFS_NAME = "etuilija_loyalty_prefs"
-        const val KEY_S_BONUS = "card_s_bonus"
-        const val KEY_K_PLUSSA = "card_k_plussa"
-        const val KEY_LIDL_PLUS = "card_lidl_plus"
+        const val KEY_CARD_ORDER = "card_order"
     }
 
-    fun getCardNumber(provider: CardProvider): String {
-        val key = when (provider) {
-            CardProvider.S_BONUS -> KEY_S_BONUS
-            CardProvider.K_PLUSSA -> KEY_K_PLUSSA
-            CardProvider.LIDL_PLUS -> KEY_LIDL_PLUS
-        }
-        return prefs.getString(key, "") ?: ""
-    }
+    fun getCardNumber(provider: CardProvider): String =
+        CardProvider.sanitize(store.getString(provider.storageKey).orEmpty())
 
+    /** Stores the digits of [number]; a number without digits clears the card. */
     fun saveCardNumber(provider: CardProvider, number: String) {
         val clean = CardProvider.sanitize(number)
-        val key = when (provider) {
-            CardProvider.S_BONUS -> KEY_S_BONUS
-            CardProvider.K_PLUSSA -> KEY_K_PLUSSA
-            CardProvider.LIDL_PLUS -> KEY_LIDL_PLUS
-        }
-        prefs.edit().putString(key, clean).apply()
+        if (clean.isEmpty()) clearCardNumber(provider) else store.putString(provider.storageKey, clean)
     }
 
-    fun clearCardNumber(provider: CardProvider) {
-        val key = when (provider) {
-            CardProvider.S_BONUS -> KEY_S_BONUS
-            CardProvider.K_PLUSSA -> KEY_K_PLUSSA
-            CardProvider.LIDL_PLUS -> KEY_LIDL_PLUS
-        }
-        prefs.edit().remove(key).apply()
-    }
+    fun clearCardNumber(provider: CardProvider) = store.remove(provider.storageKey)
+
+    fun getCardOrder(): List<CardProvider> = CardOrder.parse(store.getString(KEY_CARD_ORDER))
+
+    /** Persists [order], normalised to a full permutation of all providers. */
+    fun saveCardOrder(order: List<CardProvider>) =
+        store.putString(KEY_CARD_ORDER, CardOrder.serialize(CardOrder.normalize(order)))
 }

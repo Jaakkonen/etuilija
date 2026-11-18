@@ -8,6 +8,8 @@ object ApduProtocol {
     val SW_FUNC_NOT_SUPPORTED = byteArrayOf(0x6A.toByte(), 0x81.toByte())
     val SW_CLA_NOT_SUPPORTED = byteArrayOf(0x6E.toByte(), 0x00.toByte())
     val SW_UNKNOWN_COMMAND = byteArrayOf(0x6D.toByte(), 0x00.toByte())
+    /** "No precise diagnosis" – returned if processing fails unexpectedly. */
+    val SW_INTERNAL_ERROR = byteArrayOf(0x6F.toByte(), 0x00.toByte())
 
     // Application Identifiers (AIDs)
     const val AID_S_BONUS = "A0000003790000"
@@ -30,80 +32,56 @@ object ApduProtocol {
     // SFI 1 (00 B2 01 0C 00): Expiration and metadata
     const val SFI1_RESPONSE_HEX = "700ADF700100DF71039912319000"
 
-    fun isSelectAidCommand(apdu: ByteArray): Boolean {
-        return apdu.size >= 4 &&
-                apdu[0] == 0x00.toByte() &&
-                apdu[1] == 0xA4.toByte() &&
-                apdu[2] == 0x04.toByte() &&
-                apdu[3] == 0x00.toByte()
-    }
+    /** Number of BCD digits carried by the S-Bonus SFI 2 record (9 bytes). */
+    const val S_BONUS_RECORD_DIGITS = 18
+    /** Number of BCD digits carried by the K-Plussa record (8 bytes). */
+    const val K_PLUSSA_RECORD_DIGITS = 16
+    /** Declared length of the K-Plussa DF74 value (0x14). */
+    private const val K_PLUSSA_PAYLOAD_LENGTH = 0x14
 
-    fun isSelectFileCommand(apdu: ByteArray): Boolean {
-        return apdu.size >= 4 &&
-                apdu[0] == 0x00.toByte() &&
-                apdu[1] == 0xA4.toByte() &&
-                apdu[2] == 0x00.toByte() &&
-                apdu[3] == 0x00.toByte()
-    }
+    fun isSelectAidCommand(apdu: ByteArray): Boolean = apdu.matches(0x00, 0xA4, 0x04, 0x00)
 
-    fun isReadRecordCommand(apdu: ByteArray): Boolean {
-        return apdu.size >= 4 &&
-                apdu[0] == 0x00.toByte() &&
-                apdu[1] == 0xB2.toByte()
-    }
+    fun isSelectFileCommand(apdu: ByteArray): Boolean = apdu.matches(0x00, 0xA4, 0x00, 0x00)
 
-    fun isGetProcessingOptions(apdu: ByteArray): Boolean {
-        return apdu.size >= 4 &&
-                apdu[0] == 0x80.toByte() &&
-                apdu[1] == 0xA8.toByte()
-    }
+    fun isReadRecordCommand(apdu: ByteArray): Boolean = apdu.matches(0x00, 0xB2)
 
-    fun isGetChallenge(apdu: ByteArray): Boolean {
-        return apdu.size >= 4 &&
-                apdu[0] == 0x00.toByte() &&
-                apdu[1] == 0x84.toByte()
-    }
+    fun isGetProcessingOptions(apdu: ByteArray): Boolean = apdu.matches(0x80, 0xA8)
 
+    fun isGetChallenge(apdu: ByteArray): Boolean = apdu.matches(0x00, 0x84)
+
+    private fun ByteArray.matches(vararg header: Int): Boolean =
+        size >= 4 && header.indices.all { this[it] == header[it].toByte() }
+
+    /** Returns the AID carried in a SELECT command, or "" if the command is truncated. */
     fun extractAidHex(apdu: ByteArray): String {
         if (apdu.size < 5) return ""
         val lc = apdu[4].toInt() and 0xFF
-        if (apdu.size < 5 + lc) return ""
+        if (lc == 0 || apdu.size < 5 + lc) return ""
         return apdu.copyOfRange(5, 5 + lc).toHex()
     }
 
+    /**
+     * S-Bonus SFI 2 record: `70 0C DF66 09 <9 BCD bytes>` + 9000.
+     * The number is right-padded with 0xF nibbles; digits beyond 18 cannot be represented.
+     */
     fun buildSfi2CardRecord(cardNumber: String): ByteArray {
-        val cleanNumber = cardNumber.filter { it.isDigit() }
-        // Format to 18 digits with right-padding or leading prefix if needed
-        val paddedNumber = cleanNumber.padEnd(18, 'F')
-        val bcdBytes = hexToBytes(paddedNumber.take(18))
-
-        // EMV record tag 70, length 0C, DF66 length 09 + 9 BCD bytes
-        val header = hexToBytes("700CDF6609")
-        return header + bcdBytes + SW_SUCCESS
+        val digits = cardNumber.filter { it in '0'..'9' }
+            .take(S_BONUS_RECORD_DIGITS)
+            .padEnd(S_BONUS_RECORD_DIGITS, 'F')
+        return "700CDF6609".hexToBytes() + digits.hexToBytes() + SW_SUCCESS
     }
 
+    /**
+     * K-Plussa record: `70 17 DF74 14 01 <8 BCD bytes> <zero padding>` + 9000.
+     * The DF74 value is always exactly 20 bytes so it matches the declared TLV lengths.
+     */
     fun buildRawPlussaResponse(cardNumber: String): ByteArray {
-        val cleanNumber = cardNumber.filter { it.isDigit() }
-        // K-Plussa response: return ASCII track or TLV response
-        val padded = cleanNumber.padEnd(16, '0')
-        val bcdBytes = hexToBytes(padded)
-        val header = hexToBytes("7017DF7414")
-        val payload = byteArrayOf(0x01) + bcdBytes + ByteArray(10) { 0x00 }
-        return header + payload.take(20).toByteArray() + SW_SUCCESS
+        val digits = cardNumber.filter { it in '0'..'9' }
+            .take(K_PLUSSA_RECORD_DIGITS)
+            .padEnd(K_PLUSSA_RECORD_DIGITS, '0')
+        val payload = (byteArrayOf(0x01) + digits.hexToBytes()).copyOf(K_PLUSSA_PAYLOAD_LENGTH)
+        return "7017DF7414".hexToBytes() + payload + SW_SUCCESS
     }
 
-    fun hexToBytes(hex: String): ByteArray {
-        val clean = hex.replace(" ", "").uppercase()
-        val len = clean.length
-        val result = ByteArray(len / 2)
-        for (i in 0 until len step 2) {
-            result[i / 2] = ((Character.digit(clean[i], 16) shl 4) +
-                    Character.digit(clean[i + 1], 16)).toByte()
-        }
-        return result
-    }
-
-    fun ByteArray.toHex(): String {
-        return joinToString("") { "%02X".format(it) }
-    }
+    fun hexToBytes(hex: String): ByteArray = hex.hexToBytes()
 }

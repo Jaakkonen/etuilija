@@ -15,7 +15,9 @@ It enables registering Finnish retail loyalty perks (S-Etukortti, K-Plussa, Lidl
   - Import via image/screenshot from gallery.
   - Import via camera snapshot.
   - Manual 18-digit card code entry.
-- **Modern Material 3 UI:** Built using Jetpack Compose with Material You (Dynamic Colors) and dark/light theme support.
+  - Quick Settings tile opens the QR code directly.
+- **Barcode import:** Scan the barcode on a physical card with the camera (full-resolution capture, no camera permission needed) or from an image. Scanned numbers are placed in the editor for review instead of being saved blindly.
+- **Modern Material 3 UI:** Built using Jetpack Compose with Material You (Dynamic Colors) and dark/light theme support. Live NFC status (off / unsupported / ready) with a shortcut to NFC settings, inline validation with specific error messages, undoable removal, card reordering, haptic feedback and TalkBack support (headings, custom reorder actions, readable card numbers).
 - **Bilingual Localization:** Fully localized in English and Finnish, automatically adapting to the system locale.
 - **Minimal Dependencies:** Zero tracking, zero analytics, zero ad SDKs. QR operations run on pure ZXing Core.
 
@@ -44,10 +46,12 @@ It enables registering Finnish retail loyalty perks (S-Etukortti, K-Plussa, Lidl
 ## Testing
 
 The project includes unit, integration, and property-based test suites:
-- `ApduProtocolTest`: Unit tests for APDU frames, AID recognition, and BCD card payload generation.
+- `ApduProtocolTest`: Unit tests for APDU frames, AID recognition, BCD card payload generation and TLV length consistency.
+- `ApduCommandProcessorTest`: Session tests for the HCE state machine, plus properties that arbitrary APDUs and malformed stored numbers never crash the service.
 - `HceFlowIntegrationTest`: End-to-end integration tests simulating terminal ISO 7816-4 sessions (PPSE, SELECT AID, READ RECORD SFI 1 & SFI 2).
-- `CardProviderPropertyTest`: Jqwik-based generative property tests (1,000 iterations per property for sanitization and validation).
-- `QrUtilsTest`: BitMatrix generation and round-trip pixel decoding tests.
+- `CardProviderPropertyTest`, `CardOrderPropertyTest`, `CardFormatterPropertyTest`, `HexPropertyTest`: jqwik property tests for validation, barcode number extraction, card ordering, masking, input offset mapping and hex encoding.
+- `LoyaltyCardRepositoryTest`, `MainViewModelTest`: Storage and UI state logic (edit / save / undo / reorder / scan results) on the JVM.
+- `QrUtilsTest`: QR generation and round-trip decoding (including inverted codes).
 
 Run tests:
 ```bash

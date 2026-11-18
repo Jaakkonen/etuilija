@@ -1,27 +1,69 @@
 package fi.jaakkonen.etuilija.model
 
+/**
+ * Supported loyalty programmes.
+ *
+ * @property storageKey persistent preference key (kept stable for backwards compatibility).
+ * @property acceptedPrefixes number prefixes accepted by [CardProvider.check]; empty means "any".
+ * @property lengthRange accepted number of digits. For the NFC programmes the upper bound is the
+ *   number of digits the emulated APDU record can carry, so longer input would be silently truncated
+ *   at the terminal.
+ * @property usesNfc whether the card is emulated over NFC (HCE) or presented optically as a QR code.
+ */
 enum class CardProvider(
     val displayName: String,
-    val defaultPrefix: String,
-    val expectedDigits: Int
+    val storageKey: String,
+    val acceptedPrefixes: List<String>,
+    val lengthRange: IntRange,
+    val usesNfc: Boolean,
 ) {
-    S_BONUS("S-Etukortti", "600407", 18),
-    K_PLUSSA("K-Plussa", "6006", 16),
-    LIDL_PLUS("Lidl Plus", "77", 18);
+    S_BONUS("S-Etukortti", "card_s_bonus", listOf("600"), 10..18, usesNfc = true),
+    K_PLUSSA("K-Plussa", "card_k_plussa", listOf("60"), 10..16, usesNfc = true),
+    LIDL_PLUS("Lidl Plus", "card_lidl_plus", emptyList(), 16..20, usesNfc = false);
+
+    val maxLength: Int get() = lengthRange.last
 
     companion object {
-        fun sanitize(input: String): String {
-            return input.filter { it.isDigit() }
+        /** Upper bound for raw user input, so over-long numbers surface as an error instead of being cut. */
+        const val MAX_INPUT_DIGITS = 24
+
+        private val DIGIT_RUN = Regex("\\d+")
+
+        fun sanitize(input: String): String = input.filter { it in '0'..'9' }
+
+        /** Detailed validation of a (possibly partially typed) card number. */
+        fun check(provider: CardProvider, number: String): CardValidation {
+            val clean = sanitize(number)
+            if (clean.isEmpty()) return CardValidation.EMPTY
+            val prefixes = provider.acceptedPrefixes
+            // Flag a wrong prefix as soon as the typed digits can no longer match any accepted prefix.
+            if (prefixes.isNotEmpty() && prefixes.none { clean.startsWith(it) || it.startsWith(clean) }) {
+                return CardValidation.INVALID_PREFIX
+            }
+            if (clean.length < provider.lengthRange.first) return CardValidation.TOO_SHORT
+            if (clean.length > provider.lengthRange.last) return CardValidation.TOO_LONG
+            return CardValidation.VALID
         }
 
-        fun validate(provider: CardProvider, number: String): Boolean {
-            val clean = sanitize(number)
-            if (clean.length < 10) return false
-            return when (provider) {
-                S_BONUS -> clean.startsWith("600407") || clean.startsWith("600")
-                K_PLUSSA -> clean.startsWith("6006") || clean.startsWith("60")
-                LIDL_PLUS -> clean.length in 16..20
-            }
+        fun validate(provider: CardProvider, number: String): Boolean =
+            check(provider, number) == CardValidation.VALID
+
+        /**
+         * Extracts the most plausible card number from raw barcode content, which may contain
+         * spaces, URLs or other text. Prefers a single digit run that validates for [provider]
+         * (so unrelated numbers in e.g. a URL are not glued together), then all digits combined
+         * (for space-grouped numbers); otherwise
+         * returns the longest digit run (so the user can still correct it), or null if the content
+         * contains no digits at all.
+         */
+        fun extractCardNumber(provider: CardProvider, raw: String): String? {
+            val runs = DIGIT_RUN.findAll(raw).map { it.value }.toList()
+            if (runs.isEmpty()) return null
+            val candidates = runs.sortedByDescending { it.length } + sanitize(raw)
+            return candidates.firstOrNull { validate(provider, it) }
+                ?: runs.maxBy { it.length }.take(MAX_INPUT_DIGITS)
         }
     }
 }
+
+enum class CardValidation { EMPTY, INVALID_PREFIX, TOO_SHORT, TOO_LONG, VALID }

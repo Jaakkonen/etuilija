@@ -29,7 +29,7 @@ class HceFlowIntegrationTest {
         val sfi2Cmd = ApduProtocol.hexToBytes("00B2011400")
         assertTrue(ApduProtocol.isReadRecordCommand(sfi2Cmd))
         val sfi2Response = ApduProtocol.buildSfi2CardRecord("600407123456789012")
-        val sfi2Hex = ByteArrayExt.run { sfi2Response.toHex() }
+        val sfi2Hex = sfi2Response.toHex()
         assertTrue(sfi2Hex.startsWith("700CDF6609"))
         assertTrue(sfi2Hex.endsWith("9000"))
     }
@@ -44,7 +44,7 @@ class HceFlowIntegrationTest {
 
         // Step 2: Terminal queries loyalty payload
         val plussaResponse = ApduProtocol.buildRawPlussaResponse("6006123456789012")
-        val plussaHex = ByteArrayExt.run { plussaResponse.toHex() }
+        val plussaHex = plussaResponse.toHex()
         assertTrue(plussaHex.startsWith("7017DF7414"))
         assertTrue(plussaHex.endsWith("9000"))
     }
