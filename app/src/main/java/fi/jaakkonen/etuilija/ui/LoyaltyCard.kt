@@ -11,6 +11,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -24,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -32,11 +34,13 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fi.jaakkonen.etuilija.R
 import fi.jaakkonen.etuilija.model.CardProvider
 import fi.jaakkonen.etuilija.model.CardValidation
+import fi.jaakkonen.etuilija.ui.theme.CardBrands
 
 /** Callbacks for a single card; grouped to keep the composable signature stable. */
 data class CardActions(
@@ -55,7 +59,7 @@ data class CardActions(
 private val CardShape = RoundedCornerShape(24.dp)
 private val OnCard = Color.White
 private val OnCardMuted = Color.White.copy(alpha = 0.78f)
-private val WarningOnCard = Color(0xFFFFD54F)
+private val WarningOnCard = CardBrands.WarningTint
 
 @Composable
 fun LoyaltyCard(state: CardUiState, actions: CardActions, modifier: Modifier = Modifier) {
@@ -81,6 +85,8 @@ fun LoyaltyCard(state: CardUiState, actions: CardActions, modifier: Modifier = M
             modifier = Modifier
                 .fillMaxWidth()
                 .background(Brush.linearGradient(branding.gradient))
+                // Subtle top sheen for a laminated-plastic look.
+                .background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.10f), 0.45f to Color.Transparent))
                 .padding(start = 20.dp, end = 8.dp, top = 12.dp, bottom = 20.dp)
                 .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
         ) {
@@ -167,28 +173,44 @@ private fun CardOverflowMenu(state: CardUiState, title: String, actions: CardAct
 @Composable
 private fun ChipRow(isConfigured: Boolean, branding: CardBranding) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        // Decorative EMV chip glyph.
-        Box(
-            Modifier
-                .size(width = 44.dp, height = 34.dp)
-                .background(Color(0xFFDEB841), RoundedCornerShape(6.dp))
-                .border(1.dp, Color(0xFFC49A28), RoundedCornerShape(6.dp))
-                .padding(5.dp)
-                .border(0.5.dp, Color(0x66000000), RoundedCornerShape(2.dp))
-                .clearAndSetSemantics { },
-        )
+        EmvChip()
         Surface(
-            color = if (isConfigured) Color(0x40000000) else Color(0x26FFFFFF),
-            shape = RoundedCornerShape(8.dp),
+            color = if (isConfigured) Color.Black.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.16f),
+            shape = CircleShape,
         ) {
             Text(
                 text = stringResource(if (isConfigured) R.string.status_configured else R.string.status_not_set),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 color = if (isConfigured) branding.accent else OnCard,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
             )
         }
+    }
+}
+
+/** Decorative EMV chip glyph with contact-pad grid. */
+@Composable
+private fun EmvChip() {
+    val shape = RoundedCornerShape(7.dp)
+    Box(
+        Modifier
+            .size(width = 44.dp, height = 34.dp)
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(Color(0xFFF1D77A), CardBrands.ChipGold, Color(0xFFC9A230))))
+            .border(1.dp, CardBrands.ChipGoldEdge, shape)
+            .clearAndSetSemantics { },
+    ) {
+        Column(Modifier.fillMaxSize().padding(5.dp), verticalArrangement = Arrangement.SpaceEvenly) {
+            repeat(2) { HorizontalDivider(thickness = 0.75.dp, color = CardBrands.ChipGoldEdge) }
+        }
+        VerticalDivider(
+            thickness = 0.75.dp,
+            color = CardBrands.ChipGoldEdge,
+            modifier = Modifier.align(Alignment.Center).padding(vertical = 5.dp),
+        )
     }
 }
 
@@ -276,7 +298,7 @@ private fun CardEditor(state: CardUiState, branding: CardBranding, actions: Card
                 when {
                     state.isScanning -> CircularProgressIndicator(Modifier.size(20.dp), color = OnCard, strokeWidth = 2.dp)
                     validation == CardValidation.VALID ->
-                        Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = Color(0xFF69F0AE))
+                        Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = CardBrands.ValidTint)
                     showError -> Icon(Icons.Filled.Error, contentDescription = null, tint = WarningOnCard)
                 }
             },
