@@ -25,14 +25,15 @@
 
     <!-- Card Actions & States -->
     <string name="card_number_label">Loyalty Card Number</string>
-    <string name="status_configured">ACTIVE &amp; READY</string>
-    <string name="status_not_set">TAP TO SET UP</string>
+    <string name="status_configured">ACTIVE</string>
+    <string name="status_not_set">NOT SET UP</string>
     <string name="action_edit">Edit</string>
     <string name="action_delete">Remove</string>
     <string name="action_save">Save Card</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_scan_camera">Scan Camera</string>
     <string name="action_scan_image">Scan Image</string>
+    <string name="card_number_masked_cd">Card number ending in %1$s</string>
     <string name="btn_show_qr">Show QR Code</string>
 
     <!-- Validation -->
@@ -43,6 +44,7 @@
     <string name="dialog_close">Close</string>
     <string name="dialog_qr_title">Lidl Plus Checkout QR</string>
     <string name="dialog_qr_hint">Hold near the 2D optical scanner at checkout. Screen brightness is boosted automatically.</string>
+    <string name="qr_content_description">Lidl Plus loyalty QR code</string>
     <string name="qr_generate_failed">Failed to generate QR code</string>
     <string name="toast_card_saved">%1$s saved successfully!</string>
     <string name="toast_card_deleted">%1$s removed</string>

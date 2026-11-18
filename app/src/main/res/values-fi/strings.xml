@@ -25,14 +25,15 @@
 
     <!-- Card Actions & States -->
     <string name="card_number_label">Kanta-asiakasnumero</string>
-    <string name="status_configured">AKTIIVINEN JA VALMIS</string>
-    <string name="status_not_set">NAPAUTA ASETTAAKSESI</string>
+    <string name="status_configured">AKTIIVINEN</string>
+    <string name="status_not_set">EI ASETETTU</string>
     <string name="action_edit">Muokkaa</string>
     <string name="action_delete">Poista</string>
     <string name="action_save">Tallenna kortti</string>
     <string name="action_cancel">Peruuta</string>
     <string name="action_scan_camera">Kamerakuva</string>
     <string name="action_scan_image">Tuo kuvasta</string>
+    <string name="card_number_masked_cd">Kortin numero, viimeiset numerot %1$s</string>
     <string name="btn_show_qr">Näytä QR-koodi</string>
 
     <!-- Validation -->
@@ -43,6 +44,7 @@
     <string name="dialog_close">Sulje</string>
     <string name="dialog_qr_title">Lidl Plus Kassakoodi</string>
     <string name="dialog_qr_hint">Näytä koodi kassapäätteen 2D-lukijalle. Näytön kirkkaus nostetaan automaattisesti täyteen.</string>
+    <string name="qr_content_description">Lidl Plus -kanta-asiakas-QR-koodi</string>
     <string name="qr_generate_failed">QR-koodin luonti epäonnistui</string>
     <string name="toast_card_saved">%1$s tallennettu onnistuneesti!</string>
     <string name="toast_card_deleted">%1$s poistettu</string>
