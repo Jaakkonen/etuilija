@@ -147,6 +147,7 @@ fun WalletScreen(viewModel: MainViewModel) {
                     }
                 },
             ),
+            snackbarHostState = snackbarHostState,
         )
     }
 

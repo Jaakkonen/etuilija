@@ -37,7 +37,7 @@ data class EditorActions(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CardEditorSheet(state: CardUiState, actions: EditorActions) {
+fun CardEditorSheet(state: CardUiState, actions: EditorActions, snackbarHostState: SnackbarHostState) {
     val branding = remember(state.provider) { state.provider.branding() }
     val validation = state.draftValidation
     val draft = state.draft.orEmpty()
@@ -134,6 +134,8 @@ fun CardEditorSheet(state: CardUiState, actions: EditorActions) {
                 ) { Text(stringResource(R.string.action_save), fontWeight = FontWeight.SemiBold) }
             }
         }
+        // Scan results arrive while the sheet is open; the screen's own host is hidden behind the scrim.
+        SnackbarHost(snackbarHostState, Modifier.navigationBarsPadding())
     }
 }
 

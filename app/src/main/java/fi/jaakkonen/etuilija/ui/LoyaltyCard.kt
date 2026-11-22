@@ -51,7 +51,15 @@ fun LoyaltyCard(state: CardUiState, actions: CardActions, modifier: Modifier = M
     val title = stringResource(branding.title)
     val moveUpLabel = stringResource(R.string.action_move_up)
     val moveDownLabel = stringResource(R.string.action_move_down)
-    val primaryAction = if (state.isConfigured) actions.onShowQr ?: actions.onStartEdit else actions.onStartEdit
+    val showQr = actions.onShowQr.takeIf { state.isConfigured }
+    val primaryAction = showQr ?: actions.onStartEdit
+    val primaryLabel = stringResource(
+        when {
+            showQr != null -> R.string.btn_show_qr
+            state.isConfigured -> R.string.action_edit
+            else -> R.string.action_add_card
+        }
+    )
 
     Box(
         modifier
@@ -60,7 +68,7 @@ fun LoyaltyCard(state: CardUiState, actions: CardActions, modifier: Modifier = M
             .shadow(10.dp, CardShape, ambientColor = branding.colors.gradientStart, spotColor = branding.colors.gradientStart)
             .clip(CardShape)
             .background(Brush.linearGradient(branding.gradient))
-            .clickable(onClick = primaryAction)
+            .clickable(onClickLabel = primaryLabel, onClick = primaryAction)
             .semantics {
                 // Reordering without drag gestures for TalkBack / switch access users.
                 customActions = listOfNotNull(
