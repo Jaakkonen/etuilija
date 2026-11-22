@@ -24,8 +24,6 @@
     <!-- Card Actions & States -->
     <string name="card_number_label">Kanta-asiakasnumero</string>
     <string name="card_number_a11y">Korttinumero, loppuosa %1$s</string>
-    <string name="status_configured">AKTIIVINEN</string>
-    <string name="status_not_set">EI ASETETTU</string>
     <string name="empty_card_desc">Kirjoita numero kortin takapuolelta tai skannaa kortin viivakoodi.</string>
     <string name="action_add_card">Lisää kortti</string>
     <string name="action_more">Lisää toimintoja: %1$s</string>

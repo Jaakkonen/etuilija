@@ -22,7 +22,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -97,7 +96,7 @@ fun LidlQrDialog(cardNumber: String, onDismiss: () -> Unit) {
                 Spacer(Modifier.height(16.dp))
                 Text(
                     CardFormatter.formatDisplay(cardNumber),
-                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace, letterSpacing = 1.sp),
+                    style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum", letterSpacing = 1.sp),
                     textAlign = TextAlign.Center,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,

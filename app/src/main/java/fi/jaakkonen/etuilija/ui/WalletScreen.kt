@@ -9,18 +9,12 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Nfc
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -81,21 +75,11 @@ fun WalletScreen(viewModel: MainViewModel) {
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier
-                                .size(32.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primary),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(Icons.Filled.Nfc, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(20.dp))
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Text(stringResource(R.string.app_name), fontWeight = FontWeight.Bold)
-                    }
-                },
+                title = { Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                ),
                 scrollBehavior = scrollBehavior,
             )
         },
@@ -108,7 +92,7 @@ fun WalletScreen(viewModel: MainViewModel) {
                 top = innerPadding.calculateTopPadding() + 8.dp,
                 bottom = innerPadding.calculateBottomPadding() + 24.dp,
             ),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
             item(key = "nfc_status") {
@@ -125,28 +109,7 @@ fun WalletScreen(viewModel: MainViewModel) {
                     state = card,
                     actions = CardActions(
                         onStartEdit = { viewModel.startEditing(provider) },
-                        onDraftChange = { viewModel.updateDraft(provider, it) },
-                        onCancel = { viewModel.cancelEditing(provider) },
-                        onSave = { viewModel.save(provider) },
                         onDelete = { viewModel.delete(provider) },
-                        onScanCamera = if (hasCamera) {
-                            {
-                                viewModel.beginScan(provider)
-                                try {
-                                    cameraLauncher.launch(captureUri(context))
-                                } catch (e: ActivityNotFoundException) {
-                                    viewModel.scanLaunchFailed(ScanSource.CAMERA)
-                                }
-                            }
-                        } else null,
-                        onScanGallery = {
-                            viewModel.beginScan(provider)
-                            try {
-                                galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                            } catch (e: ActivityNotFoundException) {
-                                viewModel.scanLaunchFailed(ScanSource.GALLERY)
-                            }
-                        },
                         onMoveUp = if (index > 0) { { haptics.tick(); viewModel.move(provider, -1) } } else null,
                         onMoveDown = if (index < state.cards.lastIndex) { { haptics.tick(); viewModel.move(provider, 1) } } else null,
                         onShowQr = if (provider == CardProvider.LIDL_PLUS) { { viewModel.requestLidlQr() } } else null,
@@ -155,6 +118,36 @@ fun WalletScreen(viewModel: MainViewModel) {
                 )
             }
         }
+    }
+
+    state.cards.firstOrNull { it.isEditing }?.let { card ->
+        val provider = card.provider
+        CardEditorSheet(
+            state = card,
+            actions = EditorActions(
+                onDraftChange = { viewModel.updateDraft(provider, it) },
+                onCancel = { viewModel.cancelEditing(provider) },
+                onSave = { viewModel.save(provider) },
+                onScanCamera = if (hasCamera) {
+                    {
+                        viewModel.beginScan(provider)
+                        try {
+                            cameraLauncher.launch(captureUri(context))
+                        } catch (e: ActivityNotFoundException) {
+                            viewModel.scanLaunchFailed(ScanSource.CAMERA)
+                        }
+                    }
+                } else null,
+                onScanGallery = {
+                    viewModel.beginScan(provider)
+                    try {
+                        galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    } catch (e: ActivityNotFoundException) {
+                        viewModel.scanLaunchFailed(ScanSource.GALLERY)
+                    }
+                },
+            ),
+        )
     }
 
     val lidl = state.card(CardProvider.LIDL_PLUS)

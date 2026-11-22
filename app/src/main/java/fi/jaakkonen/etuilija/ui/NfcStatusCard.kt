@@ -29,11 +29,12 @@ fun NfcStatusCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    val (container, content) = when (status) {
-        NfcStatus.READY -> colors.primaryContainer to colors.onPrimaryContainer
-        NfcStatus.DISABLED -> colors.errorContainer to colors.onErrorContainer
-        NfcStatus.UNSUPPORTED -> colors.surfaceVariant to colors.onSurfaceVariant
+    val (container, accent) = when (status) {
+        NfcStatus.READY -> colors.surfaceContainer to colors.primary
+        NfcStatus.DISABLED -> colors.errorContainer to colors.error
+        NfcStatus.UNSUPPORTED -> colors.surfaceContainer to colors.onSurfaceVariant
     }
+    val content = if (status == NfcStatus.DISABLED) colors.onErrorContainer else colors.onSurface
     val (title, description) = when {
         status == NfcStatus.UNSUPPORTED -> R.string.nfc_unsupported_title to R.string.nfc_unsupported_desc
         status == NfcStatus.DISABLED -> R.string.nfc_disabled_title to R.string.nfc_disabled_desc
@@ -42,32 +43,33 @@ fun NfcStatusCard(
     }
 
     Card(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = container, contentColor = content),
         modifier = modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
-                        .size(44.dp)
+                        .size(40.dp)
                         .clip(CircleShape)
-                        .background(content.copy(alpha = 0.12f)),
+                        .background(accent.copy(alpha = 0.14f)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         if (status == NfcStatus.UNSUPPORTED) Icons.Filled.PortableWifiOff else Icons.Filled.Nfc,
                         contentDescription = null,
-                        tint = content,
+                        tint = accent,
+                        modifier = Modifier.size(22.dp),
                     )
                 }
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(2.dp))
-                    Text(stringResource(description), style = MaterialTheme.typography.bodyMedium, color = content.copy(alpha = 0.85f))
+                    Text(stringResource(description), style = MaterialTheme.typography.bodySmall, color = content.copy(alpha = 0.72f))
                 }
             }
             if (status == NfcStatus.DISABLED) {

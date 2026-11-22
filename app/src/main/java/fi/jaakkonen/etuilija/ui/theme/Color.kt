@@ -42,10 +42,4 @@ object CardBrands {
         accent = Color(0xFFFFE000),
         onAccent = Color(0xFF00264F),
     )
-
-    val ChipGold = Color(0xFFDEB841)
-    val ChipGoldEdge = Color(0xFFB38A1E)
-    val DeleteTint = Color(0xFFFFB4AB)
-    val ValidTint = Color(0xFF69F0AE)
-    val WarningTint = Color(0xFFFFD54F)
 }

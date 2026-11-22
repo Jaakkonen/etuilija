@@ -33,8 +33,6 @@
     <!-- Card Actions & States -->
     <string name="card_number_label">Loyalty card number</string>
     <string name="card_number_a11y">Card number ending in %1$s</string>
-    <string name="status_configured">ACTIVE</string>
-    <string name="status_not_set">NOT SET UP</string>
     <string name="empty_card_desc">Type the number from the back of your card or scan its barcode.</string>
     <string name="action_add_card">Add card</string>
     <string name="action_more">More actions for %1$s</string>
