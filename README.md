@@ -20,4 +20,6 @@ Add a number by typing it, scanning the card's barcode, or picking a screenshot 
 ./gradlew assembleRelease  # app/build/outputs/apk/release/
 ```
 
+Release builds are signed with the key in `signing/keystore.properties` (git-ignored) or the `ETUILIJA_KEYSTORE*` environment variables, and fall back to the debug key otherwise.
+
 Pre-built APKs: [Releases](https://github.com/Jaakkonen/etuilija/releases).

@@ -1,8 +1,23 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
 }
+
+/**
+ * Release signing key, kept out of git. Read from signing/keystore.properties (storeFile is relative
+ * to that folder) or, e.g. in CI, from ETUILIJA_KEYSTORE / ETUILIJA_KEYSTORE_PASSWORD /
+ * ETUILIJA_KEY_ALIAS / ETUILIJA_KEY_PASSWORD. Without either, release builds fall back to the debug
+ * key so a fresh clone still builds; such APKs can't update the published ones.
+ */
+val signingDir = rootProject.file("signing")
+val signingProps = Properties().apply {
+    signingDir.resolve("keystore.properties").takeIf { it.isFile }?.inputStream()?.use { load(it) }
+}
+fun signingValue(prop: String, env: String): String? = signingProps.getProperty(prop) ?: System.getenv(env)
+val releaseStoreFile = signingValue("storeFile", "ETUILIJA_KEYSTORE")?.let { signingDir.resolve(it) }
 
 android {
     namespace = "fi.jaakkonen.etuilija"
@@ -19,12 +34,23 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (releaseStoreFile?.isFile == true) {
+            create("release") {
+                storeFile = releaseStoreFile
+                storePassword = signingValue("storePassword", "ETUILIJA_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "ETUILIJA_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "ETUILIJA_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
     compileOptions {
