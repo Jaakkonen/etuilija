@@ -2,7 +2,11 @@ package fi.jaakkonen.etuilija.model
 
 /** Pure helpers for the user-defined display order of cards. */
 object CardOrder {
-    val DEFAULT: List<CardProvider> = CardProvider.entries.toList()
+    /**
+     * Lidl Plus first: its QR code is opened at every visit, whereas the NFC cards work in the
+     * background and are rarely opened once set up.
+     */
+    val DEFAULT: List<CardProvider> = listOf(CardProvider.LIDL_PLUS, CardProvider.S_BONUS, CardProvider.K_PLUSSA)
 
     /**
      * Parses a persisted order. Unknown or duplicate entries are dropped and providers missing

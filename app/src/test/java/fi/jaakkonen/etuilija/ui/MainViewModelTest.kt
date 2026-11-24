@@ -103,15 +103,26 @@ class MainViewModelTest {
     }
 
     @Test
-    fun moveReordersAndPersists() {
+    fun lidlComesFirstByDefault() {
         val vm = viewModel()
-        vm.move(CardProvider.LIDL_PLUS, -1)
-        val expected = listOf(CardProvider.S_BONUS, CardProvider.LIDL_PLUS, CardProvider.K_PLUSSA)
-        assertEquals(expected, vm.s.cards.map { it.provider })
-        assertEquals(expected, repository.getCardOrder())
+        assertEquals(CardProvider.LIDL_PLUS, vm.s.cards.first().provider)
+        assertTrue(vm.s.configuredCards.isEmpty())
+        assertEquals(3, vm.s.unconfiguredCards.size)
+    }
+
+    @Test
+    fun moveReordersConfiguredCardsAndPersists() {
+        repository.saveCardNumber(CardProvider.LIDL_PLUS, "771234567890123456")
+        repository.saveCardNumber(CardProvider.K_PLUSSA, "7032409001234567")
+        val vm = viewModel()
+        assertEquals(listOf(CardProvider.LIDL_PLUS, CardProvider.K_PLUSSA), vm.s.configuredCards.map { it.provider })
+        // K-Plussa jumps over the hidden, unconfigured S-Etukortti in a single step.
+        vm.move(CardProvider.K_PLUSSA, -1)
+        assertEquals(listOf(CardProvider.K_PLUSSA, CardProvider.LIDL_PLUS), vm.s.configuredCards.map { it.provider })
+        assertEquals(listOf(CardProvider.K_PLUSSA, CardProvider.LIDL_PLUS, CardProvider.S_BONUS), repository.getCardOrder())
         // Moving beyond the edges is a no-op.
-        vm.move(CardProvider.S_BONUS, -1)
-        assertEquals(expected, vm.s.cards.map { it.provider })
+        vm.move(CardProvider.K_PLUSSA, -1)
+        assertEquals(listOf(CardProvider.K_PLUSSA, CardProvider.LIDL_PLUS), vm.s.configuredCards.map { it.provider })
     }
 
     @Test
@@ -136,6 +147,20 @@ class MainViewModelTest {
         assertEquals(R.string.msg_no_barcode, vm.s.message?.text)
         vm.onScanResult(CardProvider.S_BONUS, ScanResult.ImageError)
         assertEquals(R.string.msg_image_error, vm.s.message?.text)
+    }
+
+    @Test
+    fun recognizedTextFillsDraftOnlyWithValidNumber() {
+        val vm = viewModel()
+        vm.onScanResult(CardProvider.K_PLUSSA, ScanResult.TextRecognized("12:00\nVersio 2.4.4"))
+        assertEquals(R.string.msg_no_number, vm.s.message?.text)
+        assertFalse(vm.s.card(CardProvider.K_PLUSSA).isEditing)
+        vm.onScanResult(CardProvider.K_PLUSSA, ScanResult.TextRecognized("NUMERO\n703240 9001234 56 7"))
+        assertEquals("7032409001234567", vm.s.card(CardProvider.K_PLUSSA).draft)
+        assertEquals(R.string.msg_ocr_review, vm.s.message?.text)
+        assertEquals("", repository.getCardNumber(CardProvider.K_PLUSSA))
+        vm.onScanResult(CardProvider.K_PLUSSA, ScanResult.OcrDownloading)
+        assertEquals(R.string.msg_ocr_downloading, vm.s.message?.text)
     }
 
     @Test

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.MoreVert
@@ -96,16 +95,11 @@ fun LoyaltyCard(state: CardUiState, actions: CardActions, modifier: Modifier = M
             }
             Spacer(Modifier.weight(1f))
             Column(Modifier.padding(end = 14.dp)) {
-                when {
-                    !state.isConfigured -> AddCardPill()
-                    else -> {
-                        if (actions.onShowQr != null) {
-                            ShowQrPill(branding)
-                            Spacer(Modifier.height(14.dp))
-                        }
-                        CardNumber(state.savedNumber)
-                    }
+                if (showQr != null) {
+                    ShowQrPill(branding)
+                    Spacer(Modifier.height(14.dp))
                 }
+                if (state.isConfigured) CardNumber(state.savedNumber)
             }
         }
     }
@@ -142,21 +136,6 @@ private fun CardNumber(number: String) {
         maxLines = 1,
         modifier = Modifier.semantics { contentDescription = a11yNumber },
     )
-}
-
-@Composable
-private fun AddCardPill() {
-    Row(
-        Modifier
-            .clip(CircleShape)
-            .background(OnCard)
-            .padding(start = 12.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(Icons.Filled.Add, contentDescription = null, tint = Color(0xFF1B1B1B), modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(stringResource(R.string.action_add_card), style = MaterialTheme.typography.labelLarge, color = Color(0xFF1B1B1B))
-    }
 }
 
 @Composable

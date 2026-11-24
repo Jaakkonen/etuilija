@@ -64,6 +64,11 @@ dependencies {
     // QR & Barcode processing (Minimal, zero-bloat pure Java)
     implementation(libs.zxing.core)
 
+    // Optional OCR fallback for screenshots that show the number only as text. The model lives in
+    // Google Play services (downloaded on demand), so it adds little to the APK and is skipped on
+    // devices without Play services.
+    implementation(libs.mlkit.text.recognition)
+
     testImplementation(libs.junit)
     testImplementation(libs.jqwik)
     testRuntimeOnly("org.junit.vintage:junit-vintage-engine:5.11.3")

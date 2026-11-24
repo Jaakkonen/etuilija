@@ -5,7 +5,7 @@ Finnish loyalty cards on Android, without the chain apps.
 - **S-Etukortti, K-Plussa** – emulated over NFC (HCE) in the background. Tap the phone at checkout; Google Wallet stays the default for payment.
 - **Lidl Plus** – QR code for the checkout scanner, also from a Quick Settings tile.
 
-Add a number by typing it or scanning the card's barcode. No tracking, no network access.
+Add a number by typing it, scanning the card's barcode, or picking a screenshot of the chain app. Screenshots that show the number only as text are read with on-device text recognition when Google Play services is available. The app has no internet permission.
 
 <p align="center">
   <img src="docs/screenshots/wallet.png" width="30%" alt="Wallet">&nbsp;

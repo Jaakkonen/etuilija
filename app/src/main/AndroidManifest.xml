@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.NFC" />
+    <!-- ML Kit's telemetry library asks for network access; the app works fully offline, so strip it.
+         Text recognition runs on the device and the model is fetched by Play services, not by us.
+         ACCESS_NETWORK_STATE stays: the telemetry scheduler's network-constrained jobs throw a
+         SecurityException without it on Android 14+, and it grants no network access. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
     <uses-feature android:name="android.hardware.nfc" android:required="false" />
     <uses-feature android:name="android.hardware.nfc.hce" android:required="false" />
 
@@ -12,6 +18,12 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:theme="@style/Theme.Etuilija">
+
+        <!-- Initialise ML Kit lazily on first OCR use (see MlKitTextReader), not at every app start. -->
+        <provider
+            android:name="com.google.mlkit.common.internal.MlKitInitProvider"
+            android:authorities="${applicationId}.mlkitinitprovider"
+            tools:node="remove" />
 
         <activity
             android:name=".MainActivity"

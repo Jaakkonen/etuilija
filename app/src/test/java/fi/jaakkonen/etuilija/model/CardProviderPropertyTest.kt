@@ -26,6 +26,12 @@ class CardProviderPropertyTest {
     }
 
     @Property
+    fun plussaMobileCardNumbersAreAccepted(@ForAll @NumericChars @StringLength(min = 4, max = 10) rest: String) {
+        // Plussa-mobiilikortti numbers look like "703240 9001234 56 7" and fit the 16-digit NFC record.
+        assertTrue(CardProvider.validate(CardProvider.K_PLUSSA, "703240$rest"))
+    }
+
+    @Property
     fun validLidlPlusNumbersAreAccepted(@ForAll @NumericChars @StringLength(min = 16, max = 20) digits: String) {
         assertTrue(CardProvider.validate(CardProvider.LIDL_PLUS, digits))
     }
@@ -65,6 +71,9 @@ class CardProviderPropertyTest {
         // A partially typed prefix is not an error yet
         assertEquals(CardValidation.TOO_SHORT, CardProvider.check(CardProvider.S_BONUS, "60"))
         assertEquals(CardValidation.VALID, CardProvider.check(CardProvider.S_BONUS, "600407123456789012"))
+        // S-Etukortti app barcodes carry 17 digits.
+        assertEquals(CardValidation.VALID, CardProvider.check(CardProvider.S_BONUS, "60040712345678901"))
+        assertEquals(CardValidation.VALID, CardProvider.check(CardProvider.K_PLUSSA, "703240 9001234 56 7"))
     }
 
     @Example
@@ -78,6 +87,21 @@ class CardProviderPropertyTest {
         assertNull(CardProvider.extractCardNumber(CardProvider.LIDL_PLUS, "no digits here"))
         // Invalid content still yields the longest digit run for the user to correct.
         assertEquals("12345", CardProvider.extractCardNumber(CardProvider.LIDL_PLUS, "a1b12345c"))
+    }
+
+    @Example
+    fun extractsGroupedNumberFromOcrText() {
+        // Text as recognised from a Plussa-mobiilikortti screenshot.
+        val ocr = "22:08\nPlussa-mobiilikorttisi\nMOBIILIKORTTISI NUMERO\n703240 9001234 56 7\nVersio 2.4.4"
+        assertEquals("7032409001234567", CardProvider.extractCardNumberFromText(CardProvider.K_PLUSSA, ocr))
+        // Unrelated digits are never glued into a number.
+        assertNull(CardProvider.extractCardNumberFromText(CardProvider.K_PLUSSA, "22:08 LTE 6\nVersio 2.4.4"))
+        assertNull(CardProvider.extractCardNumberFromText(CardProvider.S_BONUS, ocr))
+    }
+
+    @Property
+    fun ocrExtractionOnlyReturnsValidNumbers(@ForAll provider: CardProvider, @ForAll text: String) {
+        CardProvider.extractCardNumberFromText(provider, text)?.let { assertTrue(CardProvider.validate(provider, it)) }
     }
 
     @Property

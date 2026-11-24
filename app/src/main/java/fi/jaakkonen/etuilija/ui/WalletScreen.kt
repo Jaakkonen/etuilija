@@ -103,7 +103,8 @@ fun WalletScreen(viewModel: MainViewModel) {
                     modifier = Modifier.animateItem(),
                 )
             }
-            itemsIndexed(state.cards, key = { _, card -> card.provider.name }) { index, card ->
+            val cards = state.configuredCards
+            itemsIndexed(cards, key = { _, card -> card.provider.name }) { index, card ->
                 val provider = card.provider
                 LoyaltyCard(
                     state = card,
@@ -111,11 +112,20 @@ fun WalletScreen(viewModel: MainViewModel) {
                         onStartEdit = { viewModel.startEditing(provider) },
                         onDelete = { viewModel.delete(provider) },
                         onMoveUp = if (index > 0) { { haptics.tick(); viewModel.move(provider, -1) } } else null,
-                        onMoveDown = if (index < state.cards.lastIndex) { { haptics.tick(); viewModel.move(provider, 1) } } else null,
+                        onMoveDown = if (index < cards.lastIndex) { { haptics.tick(); viewModel.move(provider, 1) } } else null,
                         onShowQr = if (provider == CardProvider.LIDL_PLUS) { { viewModel.requestLidlQr() } } else null,
                     ),
                     modifier = Modifier.animateItem(),
                 )
+            }
+            if (state.unconfiguredCards.isNotEmpty()) {
+                item(key = "add_cards") {
+                    AddCardTiles(
+                        providers = state.unconfiguredCards.map { it.provider },
+                        onAdd = viewModel::startEditing,
+                        modifier = Modifier.animateItem(),
+                    )
+                }
             }
         }
     }

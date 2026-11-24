@@ -24,7 +24,7 @@
 
     <string name="k_plussa_title" translatable="false">K-Plussa</string>
     <string name="k_plussa_subtitle">K-Citymarket, K-Supermarket (NFC)</string>
-    <string name="k_plussa_placeholder" translatable="false">6006 xxxx xxxx xxxx</string>
+    <string name="k_plussa_placeholder" translatable="false">7032 xxxx xxxx xxxx</string>
 
     <string name="lidl_title" translatable="false">Lidl Plus</string>
     <string name="lidl_subtitle">QR code for the checkout scanner</string>
@@ -35,6 +35,8 @@
     <string name="card_number_a11y">Card number ending in %1$s</string>
     <string name="empty_card_desc">Type the number from the back of your card or scan its barcode.</string>
     <string name="action_add_card">Add card</string>
+    <string name="section_add_cards">Add a card</string>
+    <string name="add_card_a11y">Add %1$s</string>
     <string name="action_more">More actions for %1$s</string>
     <string name="action_edit">Edit</string>
     <string name="action_delete">Remove</string>
@@ -73,4 +75,7 @@
     <string name="msg_image_error">Couldn\'t read the image</string>
     <string name="msg_no_camera_app">No camera app available</string>
     <string name="msg_no_image_picker">No image picker available</string>
+    <string name="msg_ocr_review">Number read from the image – check it and save</string>
+    <string name="msg_no_number">No barcode or card number found in the image</string>
+    <string name="msg_ocr_downloading">Text recognition is still downloading via Google Play services – try again in a moment</string>
 </resources>

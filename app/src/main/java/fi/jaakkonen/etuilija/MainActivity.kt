@@ -17,6 +17,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fi.jaakkonen.etuilija.data.LoyaltyCardRepository
 import fi.jaakkonen.etuilija.scan.ContentResolverBarcodeReader
+import fi.jaakkonen.etuilija.scan.MlKitTextReader
 import fi.jaakkonen.etuilija.ui.MainViewModel
 import fi.jaakkonen.etuilija.ui.NfcStatus
 import fi.jaakkonen.etuilija.ui.WalletScreen
@@ -35,7 +36,7 @@ class MainActivity : ComponentActivity() {
                 MainViewModel(
                     savedState = createSavedStateHandle(),
                     repository = LoyaltyCardRepository(app),
-                    barcodeReader = ContentResolverBarcodeReader(app.contentResolver),
+                    barcodeReader = ContentResolverBarcodeReader(app.contentResolver, MlKitTextReader(app)),
                 )
             }
         }

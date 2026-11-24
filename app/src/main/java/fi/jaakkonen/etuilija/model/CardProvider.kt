@@ -18,7 +18,8 @@ enum class CardProvider(
     val usesNfc: Boolean,
 ) {
     S_BONUS("S-Etukortti", "card_s_bonus", listOf("600"), 10..18, usesNfc = true),
-    K_PLUSSA("K-Plussa", "card_k_plussa", listOf("60"), 10..16, usesNfc = true),
+    // Physical cards start with 60, Plussa-mobiilikortti numbers with 70 (e.g. 7032 40…).
+    K_PLUSSA("K-Plussa", "card_k_plussa", listOf("60", "70"), 10..16, usesNfc = true),
     LIDL_PLUS("Lidl Plus", "card_lidl_plus", emptyList(), 16..20, usesNfc = false);
 
     val maxLength: Int get() = lengthRange.last
@@ -63,6 +64,17 @@ enum class CardProvider(
             return candidates.firstOrNull { validate(provider, it) }
                 ?: runs.maxBy { it.length }.take(MAX_INPUT_DIGITS)
         }
+
+        /**
+         * Finds a valid card number in OCR text, where the number is usually printed in groups
+         * ("703240 9001234 56 7") next to unrelated digits such as the clock or an app version.
+         * Each line is tried whole (digits joined) and then run by run; nothing is guessed, so
+         * this returns null unless a candidate validates for [provider].
+         */
+        fun extractCardNumberFromText(provider: CardProvider, text: String): String? =
+            text.lineSequence()
+                .flatMap { line -> sequenceOf(sanitize(line)) + DIGIT_RUN.findAll(line).map { it.value } }
+                .firstOrNull { validate(provider, it) }
     }
 }
 

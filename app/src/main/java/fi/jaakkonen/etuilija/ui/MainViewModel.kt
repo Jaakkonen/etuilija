@@ -48,6 +48,10 @@ data class WalletUiState(
     val message: UserMessage? = null,
 ) {
     fun card(provider: CardProvider): CardUiState = cards.first { it.provider == provider }
+    /** Cards shown as full card faces, in the user's order. */
+    val configuredCards: List<CardUiState> get() = cards.filter { it.isConfigured }
+    /** Cards not set up yet, offered as compact "add" tiles. */
+    val unconfiguredCards: List<CardUiState> get() = cards.filterNot { it.isConfigured }
     val hasNfcCard: Boolean get() = cards.any { it.provider.usesNfc && it.isConfigured }
 }
 
@@ -110,10 +114,14 @@ class MainViewModel(
 
     // --- Ordering ------------------------------------------------------------------------
 
+    /** Moves [provider] among the configured (visible) cards; unconfigured ones keep trailing. */
     fun move(provider: CardProvider, offset: Int) {
-        val order = _state.value.cards.map { it.provider }
-        val newOrder = CardOrder.move(order, provider, offset)
-        if (newOrder == order) return
+        val cards = _state.value.cards
+        val order = cards.map { it.provider }
+        val visible = cards.filter { it.isConfigured }.map { it.provider }
+        val moved = CardOrder.move(visible, provider, offset)
+        if (moved == visible) return
+        val newOrder = moved + order.filterNot { it in visible }
         repository.saveCardOrder(newOrder)
         _state.update { s -> s.copy(cards = newOrder.map { s.card(it) }) }
     }
@@ -136,6 +144,7 @@ class MainViewModel(
     /** Remembers the target card across process death while the camera / picker is open. */
     fun beginScan(provider: CardProvider) {
         savedState[KEY_PENDING_SCAN] = provider.name
+        barcodeReader.prepare()
     }
 
     fun scanLaunchFailed(source: ScanSource) {
@@ -162,6 +171,17 @@ class MainViewModel(
         when (result) {
             ScanResult.ImageError -> showMessage(R.string.msg_image_error, kind = MessageKind.ERROR)
             ScanResult.NoBarcode -> showMessage(R.string.msg_no_barcode, kind = MessageKind.ERROR)
+            ScanResult.OcrDownloading -> showMessage(R.string.msg_ocr_downloading)
+            is ScanResult.TextRecognized -> {
+                // Unlike barcodes, OCR text is full of unrelated digits: only accept a valid number.
+                val number = CardProvider.extractCardNumberFromText(provider, result.text)
+                if (number == null) {
+                    showMessage(R.string.msg_no_number, kind = MessageKind.ERROR)
+                } else {
+                    updateCard(provider) { it.copy(draft = number) }
+                    showMessage(R.string.msg_ocr_review, kind = MessageKind.SUCCESS)
+                }
+            }
             is ScanResult.Decoded -> {
                 val number = CardProvider.extractCardNumber(provider, result.text)
                 if (number == null) {

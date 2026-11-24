@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -26,6 +27,8 @@ import androidx.compose.ui.unit.sp
 import fi.jaakkonen.etuilija.R
 import fi.jaakkonen.etuilija.model.CardProvider
 import fi.jaakkonen.etuilija.model.CardValidation
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 data class EditorActions(
     val onDraftChange: (String) -> Unit,
@@ -45,18 +48,38 @@ fun CardEditorSheet(state: CardUiState, actions: EditorActions, snackbarHostStat
     val showError = draft.isNotEmpty() && validation != CardValidation.VALID && validation != CardValidation.TOO_SHORT
     val canSave = validation == CardValidation.VALID && draft != state.savedNumber
     val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { if (draft.isEmpty()) runCatching { focusRequester.requestFocus() } }
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+
+    // Open the keyboard only once the sheet has settled: focusing immediately makes the IME slide
+    // in while the sheet is still animating up, so the sheet first appears under the keyboard and
+    // then jumps above it.
+    LaunchedEffect(Unit) {
+        if (draft.isNotEmpty()) return@LaunchedEffect
+        snapshotFlow { sheetState.currentValue }.first { it == SheetValue.Expanded }
+        runCatching { focusRequester.requestFocus() }
+    }
 
     ModalBottomSheet(
         onDismissRequest = actions.onCancel,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = sheetState,
     ) {
+        // The sheet is its own window, so the keyboard controller must come from inside it.
+        val keyboard = LocalSoftwareKeyboardController.current
+
+        // Close the keyboard first, then slide the sheet out, and only then drop it from
+        // composition, so Cancel / Save animate like a swipe-down instead of vanishing under the IME.
+        fun closeThen(action: () -> Unit) {
+            keyboard?.hide()
+            scope.launch { sheetState.hide() }.invokeOnCompletion { action() }
+        }
+        val save = { if (canSave) closeThen(actions.onSave) }
+
         Column(
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
-                .padding(bottom = 24.dp)
-                .imePadding(),
+                .padding(bottom = 24.dp),
         ) {
             Text(
                 stringResource(branding.title),
@@ -79,7 +102,7 @@ fun CardEditorSheet(state: CardUiState, actions: EditorActions, snackbarHostStat
                 textStyle = LocalTextStyle.current.copy(fontFeatureSettings = "tnum", letterSpacing = 1.sp),
                 visualTransformation = remember { CardNumberVisualTransformation() },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { if (canSave) actions.onSave() }),
+                keyboardActions = KeyboardActions(onDone = { save() }),
                 singleLine = true,
                 isError = showError,
                 supportingText = { Text(validationMessage(state.provider, validation, draft)) },
@@ -123,11 +146,11 @@ fun CardEditorSheet(state: CardUiState, actions: EditorActions, snackbarHostStat
 
             Spacer(Modifier.height(24.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = actions.onCancel, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+                TextButton(onClick = { closeThen(actions.onCancel) }, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
                     Text(stringResource(R.string.action_cancel))
                 }
                 Button(
-                    onClick = actions.onSave,
+                    onClick = save,
                     enabled = canSave,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.weight(1f).heightIn(min = 52.dp),

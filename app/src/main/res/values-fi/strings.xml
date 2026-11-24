@@ -26,6 +26,8 @@
     <string name="card_number_a11y">Korttinumero, loppuosa %1$s</string>
     <string name="empty_card_desc">Kirjoita numero kortin takapuolelta tai skannaa kortin viivakoodi.</string>
     <string name="action_add_card">Lisää kortti</string>
+    <string name="section_add_cards">Lisää kortti</string>
+    <string name="add_card_a11y">Lisää %1$s</string>
     <string name="action_more">Lisää toimintoja: %1$s</string>
     <string name="action_edit">Muokkaa</string>
     <string name="action_delete">Poista</string>
@@ -64,4 +66,7 @@
     <string name="msg_image_error">Kuvan lukeminen epäonnistui</string>
     <string name="msg_no_camera_app">Kamerasovellusta ei löytynyt</string>
     <string name="msg_no_image_picker">Kuvanvalitsinta ei löytynyt</string>
+    <string name="msg_ocr_review">Numero luettu kuvasta – tarkista se ja tallenna</string>
+    <string name="msg_no_number">Kuvasta ei löytynyt viivakoodia eikä korttinumeroa</string>
+    <string name="msg_ocr_downloading">Tekstintunnistusta ladataan vielä Google Play -palveluiden kautta – yritä hetken päästä uudelleen</string>
 </resources>
