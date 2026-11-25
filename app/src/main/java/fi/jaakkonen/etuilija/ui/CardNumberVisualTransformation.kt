@@ -47,14 +47,14 @@ object CardFormatter {
     const val MASK_CHAR = '•'
 
     /**
-     * Masks the middle of a card number, keeping the 6-digit issuer prefix and the last 4 digits.
-     * The result always has exactly one character per input digit (grouped like [formatDisplay]);
-     * numbers of 10 digits or fewer have nothing to hide beyond prefix + suffix and are shown as is.
+     * Masks the middle of a card number as "first 4 •••• last 4", whatever its length, so every
+     * card face lines up the same way. Numbers of 10 digits or fewer are shown as is.
      */
     fun maskCardNumber(number: String): String {
         val clean = number.filter { it in '0'..'9' }
         if (clean.length <= 10) return formatDisplay(clean)
-        val masked = clean.take(6) + MASK_CHAR.toString().repeat(clean.length - 10) + clean.takeLast(4)
-        return masked.chunked(4).joinToString(" ")
+        // Always three even groups ("7758 •••• 9012"): masking digit-for-digit left odd-length
+        // groups like "••90 12" whose bullets and digits never lined up.
+        return listOf(clean.take(4), MASK_CHAR.toString().repeat(4), clean.takeLast(4)).joinToString(" ")
     }
 }

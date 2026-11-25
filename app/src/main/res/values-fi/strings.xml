@@ -6,8 +6,8 @@
     <string name="tile_not_set">Ei asetettu</string>
 
     <!-- NFC status -->
-    <string name="hce_active_title">Passiivinen emulointi aktiivinen</string>
-    <string name="hce_active_desc">Näytä puhelinta maksupäätteelle näytön ollessa päällä. Google Wallet säilyy oletusmaksutapana.</string>
+    <string name="hce_active_title">NFC-kortit käytössä</string>
+    <string name="hce_active_desc">Näytä puhelinta kassan kortinlukijalle näytön ollessa päällä. Sovellusta ei tarvitse avata, ja Google Wallet pysyy maksukorttinasi.</string>
     <string name="nfc_no_cards_title">NFC valmiina</string>
     <string name="nfc_no_cards_desc">Lisää S-Etukortin tai K-Plussan numero, niin ostokset kirjautuvat näyttämällä puhelinta kassalla.</string>
     <string name="nfc_disabled_title">NFC on pois päältä</string>

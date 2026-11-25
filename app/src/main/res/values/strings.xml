@@ -7,8 +7,8 @@
     <string name="tile_not_set">Not set</string>
 
     <!-- NFC status -->
-    <string name="hce_active_title">Passive emulation active</string>
-    <string name="hce_active_desc">Tap your phone on the checkout terminal while the screen is on. Google Wallet remains the default for payments.</string>
+    <string name="hce_active_title">NFC cards active</string>
+    <string name="hce_active_desc">Hold your phone to the card reader at checkout with the screen on. No need to open the app; Google Wallet stays your payment card.</string>
     <string name="nfc_no_cards_title">NFC ready</string>
     <string name="nfc_no_cards_desc">Add your S-Etukortti or K-Plussa number to register purchases by tapping your phone at checkout.</string>
     <string name="nfc_disabled_title">NFC is turned off</string>
@@ -20,7 +20,7 @@
     <!-- Card Brand Details -->
     <string name="s_bonus_title" translatable="false">S-Etukortti</string>
     <string name="s_bonus_subtitle">Prisma, S-Market, Sale (NFC)</string>
-    <string name="s_bonus_placeholder" translatable="false">6004 07xx xxxx xxxx xx</string>
+    <string name="s_bonus_placeholder" translatable="false">6004 07xx xxxx xxxx x</string>
 
     <string name="k_plussa_title" translatable="false">K-Plussa</string>
     <string name="k_plussa_subtitle">K-Citymarket, K-Supermarket (NFC)</string>

@@ -17,14 +17,17 @@ class CardFormatterPropertyTest {
     }
 
     @Property
-    fun maskHasOneCharacterPerDigitAndRevealsAtMostTen(
+    fun maskShowsThreeEvenGroups(
         @ForAll @NumericChars @StringLength(min = 11, max = 24) digits: String,
     ) {
-        val masked = CardFormatter.maskCardNumber(digits).replace(" ", "")
-        assertEquals(digits.length, masked.length)
-        assertEquals(10, masked.count { it != CardFormatter.MASK_CHAR })
-        assertTrue(masked.startsWith(digits.take(6)))
-        assertTrue(masked.endsWith(digits.takeLast(4)))
+        val bullets = CardFormatter.MASK_CHAR.toString().repeat(4)
+        assertEquals("${digits.take(4)} $bullets ${digits.takeLast(4)}", CardFormatter.maskCardNumber(digits))
+    }
+
+    @Example
+    fun masksRealWorldLengths() {
+        assertEquals("7758 •••• 9012", CardFormatter.maskCardNumber("775800123456789012"))
+        assertEquals("6004 •••• 8901", CardFormatter.maskCardNumber("60040712345678901"))
     }
 
     @Property
