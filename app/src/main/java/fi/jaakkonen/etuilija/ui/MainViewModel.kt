@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fi.jaakkonen.etuilija.R
 import fi.jaakkonen.etuilija.data.LoyaltyCardRepository
+import fi.jaakkonen.etuilija.hce.SBonusCardReader
 import fi.jaakkonen.etuilija.model.CardOrder
 import fi.jaakkonen.etuilija.model.CardProvider
 import fi.jaakkonen.etuilija.model.CardValidation
@@ -50,6 +51,10 @@ data class WalletUiState(
     val sBonusTapArmed: Boolean = true,
     /** The phone's NFC settings do not let an open app answer in place of the payment app. */
     val sBonusTapBlocked: Boolean = false,
+    /** Waiting for the user to hold their physical S-Etukortti against the phone. */
+    val sBonusCardReadRequested: Boolean = false,
+    /** The emulation replays replies read from the user's own card. */
+    val hasSBonusCapture: Boolean = false,
 ) {
     fun card(provider: CardProvider): CardUiState = cards.first { it.provider == provider }
     /** Cards shown as full card faces, in the user's order. */
@@ -75,7 +80,8 @@ class MainViewModel(
 
     private val _state = MutableStateFlow(
         WalletUiState(
-            cards = repository.getCardOrder().map { CardUiState(it, repository.getCardNumber(it)) }
+            cards = repository.getCardOrder().map { CardUiState(it, repository.getCardNumber(it)) },
+            hasSBonusCapture = repository.getSBonusCapture().isNotEmpty(),
         )
     )
     val state: StateFlow<WalletUiState> = _state.asStateFlow()
@@ -91,7 +97,37 @@ class MainViewModel(
         it.copy(draft = CardProvider.sanitize(input).take(CardProvider.MAX_INPUT_DIGITS))
     }
 
-    fun cancelEditing(provider: CardProvider) = updateCard(provider) { it.copy(draft = null) }
+    fun cancelEditing(provider: CardProvider) {
+        if (provider == CardProvider.S_BONUS) cancelSBonusCardRead()
+        updateCard(provider) { it.copy(draft = null) }
+    }
+
+    // --- Reading the physical S-Etukortti ----------------------------------------------------
+
+    fun requestSBonusCardRead() = _state.update { it.copy(sBonusCardReadRequested = true) }
+
+    fun cancelSBonusCardRead() = _state.update { it.copy(sBonusCardReadRequested = false) }
+
+    /** Called with what [SBonusCardReader] got from the card, or null if it was not an S-Etukortti. */
+    fun onSBonusCardRead(capture: Map<String, String>?) {
+        if (!_state.value.sBonusCardReadRequested) return
+        if (capture.isNullOrEmpty()) {
+            showMessage(R.string.msg_s_card_read_failed, kind = MessageKind.ERROR)
+            return
+        }
+        repository.saveSBonusCapture(capture)
+        _state.update { it.copy(sBonusCardReadRequested = false, hasSBonusCapture = true) }
+        val number = SBonusCardReader.cardNumber(capture)
+            ?.takeIf { CardProvider.validate(CardProvider.S_BONUS, it) }
+        if (number != null) {
+            // The card itself is the best source for the number: store it right away.
+            repository.saveCardNumber(CardProvider.S_BONUS, number)
+            updateCard(CardProvider.S_BONUS) { it.copy(savedNumber = number, draft = null) }
+            showMessage(R.string.msg_s_card_read, kind = MessageKind.SUCCESS)
+        } else {
+            showMessage(R.string.msg_s_card_read_no_number, kind = MessageKind.SUCCESS)
+        }
+    }
 
     fun save(provider: CardProvider) {
         val card = _state.value.card(provider)
@@ -101,6 +137,13 @@ class MainViewModel(
             return
         }
         repository.saveCardNumber(provider, draft)
+        if (provider == CardProvider.S_BONUS) {
+            cancelSBonusCardRead()
+            // A capture replays the number of the card it was read from; a different number
+            // typed by hand must not be silently overridden by it.
+            val captured = SBonusCardReader.cardNumber(repository.getSBonusCapture())
+            if (captured != null && captured != draft) clearSBonusCapture()
+        }
         updateCard(provider) { it.copy(savedNumber = draft, draft = null) }
         showMessage(R.string.msg_card_saved, listOf(provider.displayName), MessageKind.SUCCESS)
     }
@@ -110,6 +153,7 @@ class MainViewModel(
         if (previous.isEmpty()) return
         lastDeleted = provider to previous
         repository.clearCardNumber(provider)
+        if (provider == CardProvider.S_BONUS) clearSBonusCapture()
         updateCard(provider) { it.copy(savedNumber = "", draft = null) }
         if (provider == CardProvider.LIDL_PLUS) _state.update { it.copy(showLidlQr = false) }
         showMessage(R.string.msg_card_deleted, listOf(provider.displayName), action = MessageAction.UNDO_DELETE)
@@ -224,6 +268,11 @@ class MainViewModel(
         if (!_state.value.sBonusTapArmed) return
         _state.update { it.copy(sBonusTapArmed = false) }
         showMessage(R.string.msg_s_bonus_read, kind = MessageKind.SUCCESS)
+    }
+
+    private fun clearSBonusCapture() {
+        repository.saveSBonusCapture(emptyMap())
+        _state.update { it.copy(hasSBonusCapture = false) }
     }
 
     fun setSBonusTapBlocked(blocked: Boolean) = _state.update { it.copy(sBonusTapBlocked = blocked) }

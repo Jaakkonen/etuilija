@@ -216,4 +216,63 @@ class MainViewModelTest {
         repository.saveCardNumber(CardProvider.K_PLUSSA, "7032401234567890")
         assertFalse(viewModel().s.answersPaymentDirectory)
     }
+
+    private val capture = mapOf(
+        "SELECT" to "6F098407A00000037900009000",
+        "R2.1" to "700CDF66096004071234567890129000",
+    )
+
+    @Test
+    fun readingThePhysicalCardStoresItsRepliesAndNumber() {
+        val vm = viewModel()
+        vm.startEditing(CardProvider.S_BONUS)
+        vm.requestSBonusCardRead()
+        assertTrue(vm.s.sBonusCardReadRequested)
+
+        vm.onSBonusCardRead(capture)
+        assertFalse(vm.s.sBonusCardReadRequested)
+        assertTrue(vm.s.hasSBonusCapture)
+        assertEquals("600407123456789012", vm.s.card(CardProvider.S_BONUS).savedNumber)
+        assertEquals(capture, repository.getSBonusCapture())
+        assertEquals(R.string.msg_s_card_read, vm.s.message?.text)
+        // Survives a restart.
+        assertTrue(viewModel().s.hasSBonusCapture)
+    }
+
+    @Test
+    fun unreadableCardKeepsWaitingAndStoresNothing() {
+        val vm = viewModel()
+        vm.requestSBonusCardRead()
+        vm.onSBonusCardRead(null)
+        assertTrue(vm.s.sBonusCardReadRequested)
+        assertFalse(vm.s.hasSBonusCapture)
+        assertEquals(R.string.msg_s_card_read_failed, vm.s.message?.text)
+    }
+
+    @Test
+    fun cardTapWithoutARequestIsIgnored() {
+        val vm = viewModel()
+        vm.onSBonusCardRead(capture)
+        assertFalse(vm.s.hasSBonusCapture)
+        assertTrue(repository.getSBonusCapture().isEmpty())
+    }
+
+    @Test
+    fun typingADifferentNumberOrRemovingTheCardDropsTheCapture() {
+        val vm = viewModel()
+        vm.requestSBonusCardRead()
+        vm.onSBonusCardRead(capture)
+
+        vm.startEditing(CardProvider.S_BONUS)
+        vm.updateDraft(CardProvider.S_BONUS, "600407999999999999")
+        vm.save(CardProvider.S_BONUS)
+        assertFalse(vm.s.hasSBonusCapture)
+        assertTrue(repository.getSBonusCapture().isEmpty())
+
+        vm.requestSBonusCardRead()
+        vm.onSBonusCardRead(capture)
+        vm.delete(CardProvider.S_BONUS)
+        assertFalse(vm.s.hasSBonusCapture)
+        assertTrue(repository.getSBonusCapture().isEmpty())
+    }
 }

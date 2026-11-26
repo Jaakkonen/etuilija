@@ -7,7 +7,14 @@ import fi.jaakkonen.etuilija.model.CardProvider
  *
  * @param cardNumberFor returns the stored card number for a provider ("" when not configured).
  */
-class ApduCommandProcessor(private val cardNumberFor: (CardProvider) -> String) {
+class ApduCommandProcessor(
+    /**
+     * Replies read from the user's own S-Etukortti (see [SBonusCardReader]); when present they are
+     * replayed as they are, in place of the reconstructed bonus application.
+     */
+    private val sBonusCapture: () -> Map<String, String> = { emptyMap() },
+    private val cardNumberFor: (CardProvider) -> String,
+) {
 
     /** Application chosen by the most recent SELECT AID in this NFC session. */
     var selectedApp: CardProvider? = null
@@ -33,7 +40,15 @@ class ApduCommandProcessor(private val cardNumberFor: (CardProvider) -> String) 
             // The bonus application's FCI asks for the terminal country code (PDOL), so the
             // terminal follows with GET PROCESSING OPTIONS and needs to be told where the records are.
             ApduProtocol.isGetProcessingOptions(apdu) ->
-                if (selectedApp == CardProvider.S_BONUS) ApduProtocol.hexToBytes(ApduProtocol.S_BONUS_GPO_RESPONSE_HEX)
+                if (selectedApp == CardProvider.S_BONUS) {
+                    val capture = sBonusCapture()
+                    when {
+                        capture.isEmpty() -> ApduProtocol.hexToBytes(ApduProtocol.S_BONUS_GPO_RESPONSE_HEX)
+                        // The real card answered this (or refused it): do the same.
+                        else -> capture[SBonusCardReader.KEY_GPO]?.let(ApduProtocol::hexToBytes)
+                            ?: ApduProtocol.SW_FUNC_NOT_SUPPORTED
+                    }
+                }
                 else ApduProtocol.SW_SUCCESS
             ApduProtocol.isGetChallenge(apdu) -> DUMMY_CHALLENGE + ApduProtocol.SW_SUCCESS
             else -> ApduProtocol.SW_SUCCESS
@@ -63,7 +78,9 @@ class ApduCommandProcessor(private val cardNumberFor: (CardProvider) -> String) 
         aid.isEmpty() -> ApduProtocol.SW_APP_NOT_FOUND
         aid.startsWith(ApduProtocol.AID_S_BONUS, ignoreCase = true) -> {
             selectedApp = CardProvider.S_BONUS
-            ApduProtocol.hexToBytes(ApduProtocol.S_BONUS_FCI_RESPONSE_HEX)
+            ApduProtocol.hexToBytes(
+                sBonusCapture()[SBonusCardReader.KEY_SELECT] ?: ApduProtocol.S_BONUS_FCI_RESPONSE_HEX
+            )
         }
         aid.startsWith(ApduProtocol.AID_K_PLUSSA_SHORT, ignoreCase = true) -> {
             selectedApp = CardProvider.K_PLUSSA
@@ -85,7 +102,17 @@ class ApduCommandProcessor(private val cardNumberFor: (CardProvider) -> String) 
         else -> ApduProtocol.SW_APP_NOT_FOUND
     }
 
-    private fun readRecord(record: Int, sfi: Int): ByteArray = when (sfi) {
+    private fun readRecord(record: Int, sfi: Int): ByteArray {
+        val capture = sBonusCapture()
+        if (capture.isEmpty() || directorySelected || selectedApp == CardProvider.K_PLUSSA) {
+            return readReconstructedRecord(record, sfi)
+        }
+        val reply = capture[SBonusCardReader.recordKey(sfi, record)] ?: return ApduProtocol.SW_RECORD_NOT_FOUND
+        sBonusRead = true
+        return ApduProtocol.hexToBytes(reply)
+    }
+
+    private fun readReconstructedRecord(record: Int, sfi: Int): ByteArray = when (sfi) {
         // Under a payment directory SFI 1 is the directory file: one record naming the bonus
         // application, as on a real S-Etukortti. Both PSE replies point terminals here (88 01 01).
         1 -> if (directorySelected) {

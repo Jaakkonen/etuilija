@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.nfc.NfcAdapter
 import android.nfc.cardemulation.CardEmulation
+import android.nfc.tech.IsoDep
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -22,6 +23,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fi.jaakkonen.etuilija.data.LoyaltyCardRepository
 import fi.jaakkonen.etuilija.hce.HceEvents
+import fi.jaakkonen.etuilija.hce.SBonusCardReader
 import fi.jaakkonen.etuilija.hce.SBonusTapHceService
 import fi.jaakkonen.etuilija.hce.UnifiedLoyaltyHceService
 import fi.jaakkonen.etuilija.scan.ContentResolverBarcodeReader
@@ -67,6 +69,10 @@ class MainActivity : ComponentActivity() {
             // setPreferredService is only allowed while resumed.
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 launch { HceEvents.sBonusRead.collect { viewModel.onSBonusRead() } }
+                launch {
+                    viewModel.state.map { it.sBonusCardReadRequested }.distinctUntilChanged()
+                        .collect(::setCardReaderEnabled)
+                }
                 viewModel.state.map { it.answersPaymentDirectory }.distinctUntilChanged()
                     .collect(::applyPreferredService)
             }
@@ -121,7 +127,34 @@ class MainActivity : ComponentActivity() {
         applyPreferredService(viewModel.state.value.answersPaymentDirectory)
     }
 
+    /**
+     * Reader mode for reading the user's physical S-Etukortti. While it is on, the phone acts as
+     * a reader instead of a card, so it is only enabled for the duration of the request.
+     */
+    private fun setCardReaderEnabled(enabled: Boolean) {
+        val adapter = NfcAdapter.getDefaultAdapter(this) ?: return
+        if (!enabled) {
+            runCatching { adapter.disableReaderMode(this) }
+            return
+        }
+        val flags = NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or
+            NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK
+        runCatching {
+            adapter.enableReaderMode(this, { tag ->
+                val capture = runCatching {
+                    IsoDep.get(tag)?.use { card ->
+                        card.connect()
+                        card.timeout = 3000
+                        SBonusCardReader.read(card::transceive)
+                    }
+                }.getOrNull()
+                runOnUiThread { viewModel.onSBonusCardRead(capture) }
+            }, flags, null)
+        }
+    }
+
     override fun onPause() {
+        runCatching { NfcAdapter.getDefaultAdapter(this)?.disableReaderMode(this) }
         runCatching { cardEmulation()?.unsetPreferredService(this) }
         super.onPause()
     }

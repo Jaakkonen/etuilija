@@ -7,6 +7,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.Nfc
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material3.*
@@ -36,6 +37,11 @@ data class EditorActions(
     val onSave: () -> Unit,
     val onScanCamera: (() -> Unit)?,
     val onScanGallery: () -> Unit,
+    /** Reads the physical card over NFC; null where that is not available. */
+    val onReadCard: (() -> Unit)? = null,
+    val onCancelReadCard: () -> Unit = {},
+    val isReadingCard: Boolean = false,
+    val hasCardCapture: Boolean = false,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -142,6 +148,40 @@ fun CardEditorSheet(state: CardUiState, actions: EditorActions, snackbarHostStat
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.action_scan_image), maxLines = 1)
                 }
+            }
+
+            actions.onReadCard?.let { readCard ->
+                Spacer(Modifier.height(12.dp))
+                OutlinedButton(
+                    onClick = if (actions.isReadingCard) actions.onCancelReadCard else readCard,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) {
+                    if (actions.isReadingCard) {
+                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                    } else {
+                        Icon(Icons.Filled.Nfc, contentDescription = null, modifier = Modifier.size(18.dp))
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        stringResource(
+                            if (actions.isReadingCard) R.string.action_read_card_cancel else R.string.action_read_card
+                        ),
+                        maxLines = 1,
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    stringResource(
+                        when {
+                            actions.isReadingCard -> R.string.read_card_waiting
+                            actions.hasCardCapture -> R.string.read_card_done
+                            else -> R.string.read_card_hint
+                        }
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
 
             Spacer(Modifier.height(24.dp))

@@ -142,6 +142,12 @@ fun WalletScreen(viewModel: MainViewModel) {
                 onDraftChange = { viewModel.updateDraft(provider, it) },
                 onCancel = { viewModel.cancelEditing(provider) },
                 onSave = { viewModel.save(provider) },
+                onReadCard = if (provider == CardProvider.S_BONUS && state.nfcStatus == NfcStatus.READY) {
+                    { viewModel.requestSBonusCardRead() }
+                } else null,
+                onCancelReadCard = { viewModel.cancelSBonusCardRead() },
+                isReadingCard = state.sBonusCardReadRequested,
+                hasCardCapture = state.hasSBonusCapture,
                 onScanCamera = if (hasCamera) {
                     {
                         viewModel.beginScan(provider)

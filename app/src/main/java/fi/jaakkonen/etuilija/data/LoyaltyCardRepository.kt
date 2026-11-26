@@ -2,6 +2,7 @@ package fi.jaakkonen.etuilija.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import fi.jaakkonen.etuilija.hce.SBonusCardReader
 import fi.jaakkonen.etuilija.model.CardOrder
 import fi.jaakkonen.etuilija.model.CardProvider
 
@@ -27,6 +28,7 @@ class LoyaltyCardRepository(private val store: KeyValueStore) {
     companion object {
         const val PREFS_NAME = "etuilija_loyalty_prefs"
         const val KEY_CARD_ORDER = "card_order"
+        const val KEY_S_BONUS_CAPTURE = "s_bonus_capture"
     }
 
     fun getCardNumber(provider: CardProvider): String =
@@ -39,6 +41,13 @@ class LoyaltyCardRepository(private val store: KeyValueStore) {
     }
 
     fun clearCardNumber(provider: CardProvider) = store.remove(provider.storageKey)
+
+    /** Replies read from the user's physical S-Etukortti, replayed by the card emulation. */
+    fun getSBonusCapture(): Map<String, String> = SBonusCardReader.decode(store.getString(KEY_S_BONUS_CAPTURE))
+
+    fun saveSBonusCapture(capture: Map<String, String>) =
+        if (capture.isEmpty()) store.remove(KEY_S_BONUS_CAPTURE)
+        else store.putString(KEY_S_BONUS_CAPTURE, SBonusCardReader.encode(capture))
 
     fun getCardOrder(): List<CardProvider> = CardOrder.parse(store.getString(KEY_CARD_ORDER))
 

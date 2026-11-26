@@ -14,6 +14,14 @@
     <string name="msg_s_bonus_read">S-Etukortti luettu – voit nyt maksaa</string>
     <string name="s_bonus_blocked_title">S-Etukortti tarvitsee asetuksen</string>
     <string name="s_bonus_blocked_desc">Salli puhelimen lähimaksuasetuksista, että avoinna oleva sovellus saa ohittaa oletusmaksusovelluksen. Muuten maksupääte ei näe S-Etukorttiasi.</string>
+    <string name="action_read_card">Lue S-Etukortistani (NFC)</string>
+    <string name="action_read_card_cancel">Lopeta lukeminen</string>
+    <string name="read_card_hint">Suositus: pidä muovista S-Etukorttiasi kerran puhelimen takana. Sen jälkeen Etuilija vastaa maksupäätteelle täsmälleen kuten korttisi.</string>
+    <string name="read_card_waiting">Pidä S-Etukorttia puhelimen takana paikallaan…</string>
+    <string name="read_card_done">Korttisi on luettu. Etuilija vastaa maksupäätteelle täsmälleen kuten se.</string>
+    <string name="msg_s_card_read">S-Etukortti luettu ja tallennettu</string>
+    <string name="msg_s_card_read_no_number">Kortti luettu – kirjoita vielä korttinumero ja tallenna</string>
+    <string name="msg_s_card_read_failed">Tämä ei näyttänyt S-Etukortilta – yritä uudelleen ja pidä kortti paikallaan</string>
     <string name="nfc_no_cards_title">NFC valmiina</string>
     <string name="nfc_no_cards_desc">Lisää S-Etukortin tai K-Plussan numero, niin ostokset kirjautuvat näyttämällä puhelinta kassalla.</string>
     <string name="nfc_disabled_title">NFC on pois päältä</string>

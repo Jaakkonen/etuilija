@@ -13,7 +13,7 @@ open class UnifiedLoyaltyHceService : HostApduService() {
     override fun onCreate() {
         super.onCreate()
         val repository = LoyaltyCardRepository(applicationContext)
-        processor = ApduCommandProcessor(repository::getCardNumber)
+        processor = ApduCommandProcessor(repository::getSBonusCapture, repository::getCardNumber)
     }
 
     override fun processCommandApdu(commandApdu: ByteArray?, extras: Bundle?): ByteArray {
