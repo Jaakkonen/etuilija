@@ -33,6 +33,22 @@ class ApduCommandProcessorTest {
     }
 
     @Test
+    fun pseSelectReturnsPlussaNumberLikeTheOfficialApp() {
+        cards[CardProvider.K_PLUSSA] = "7032401234567890"
+        val expected = "6F37840E315041592E5359532E4444463031A5258801015F2D0266699F110101" +
+            "BF0C16DF02020246DF4703800101DF4A087032401234567890" + "9000"
+        // Terminals send the SELECT both with and without the trailing Le byte.
+        assertEquals(expected, send("00A404000E315041592E5359532E444446303100"))
+        assertEquals(expected, send("00A404000E315041592E5359532E4444463031"))
+    }
+
+    @Test
+    fun pseSelectWithoutPlussaCardIsNotFound() {
+        cards.remove(CardProvider.K_PLUSSA)
+        assertEquals("6A82", send("00A404000E315041592E5359532E444446303100"))
+    }
+
+    @Test
     fun missingCardsReturnRecordNotFound() {
         cards.clear()
         send("00A4040007A000000709010000")

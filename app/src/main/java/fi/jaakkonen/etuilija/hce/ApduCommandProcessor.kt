@@ -43,8 +43,11 @@ class ApduCommandProcessor(private val cardNumberFor: (CardProvider) -> String) 
         }
         aid.startsWith(ApduProtocol.AID_PPSE, ignoreCase = true) ->
             ApduProtocol.hexToBytes(ApduProtocol.PPSE_RESPONSE_HEX)
+        // K-Group terminals read Plussa straight from the PSE directory, with no further commands.
         aid.startsWith(ApduProtocol.AID_PSE, ignoreCase = true) ->
-            ApduProtocol.hexToBytes(ApduProtocol.PSE_RESPONSE_HEX)
+            cardNumberFor(CardProvider.K_PLUSSA).ifEmpty { null }
+                ?.let(ApduProtocol::buildPlussaPseResponse)
+                ?: ApduProtocol.SW_APP_NOT_FOUND
         else -> ApduProtocol.SW_APP_NOT_FOUND
     }
 

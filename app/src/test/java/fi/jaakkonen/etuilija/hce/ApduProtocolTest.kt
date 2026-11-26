@@ -107,4 +107,15 @@ class ApduProtocolTest {
     fun hexToBytesRejectsNonHex() {
         ApduProtocol.hexToBytes("ZZ")
     }
+
+    @Test
+    fun plussaPseResponseHasConsistentTlvLengthsForShortNumbers() {
+        // 11 digits -> 6 BCD bytes, left-padded with a zero nibble.
+        val hex = ApduProtocol.buildPlussaPseResponse("60061234567").toHex()
+        assertEquals(
+            "6F35840E315041592E5359532E4444463031A5238801015F2D0266699F110101" +
+                "BF0C14DF02020246DF4703800101DF4A06060061234567" + "9000",
+            hex,
+        )
+    }
 }

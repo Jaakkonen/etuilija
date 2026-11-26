@@ -11,6 +11,11 @@
         <!-- S-Bonus Application Identifier (S-ryhmä) -->
         <aid-filter android:name="A0000003790000" />
 
+        <!-- K-Plussa: K-Group terminals read the card from the PSE directory (1PAY.SYS.DDF01),
+             the only AID the official Plussa-mobiilikortti app registers. Payment apps use
+             2PAY.SYS.DDF01, so this does not interfere with Google Wallet. -->
+        <aid-filter android:name="315041592E5359532E4444463031" />
+
         <!-- K-Plussa Application Identifier (Kesko) -->
         <aid-filter android:name="A0000007090100" />
         <aid-filter android:name="A00000070901" />

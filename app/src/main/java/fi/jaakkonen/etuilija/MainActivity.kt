@@ -1,10 +1,12 @@
 package fi.jaakkonen.etuilija
 
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.nfc.NfcAdapter
+import android.nfc.cardemulation.CardEmulation
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -16,6 +18,7 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fi.jaakkonen.etuilija.data.LoyaltyCardRepository
+import fi.jaakkonen.etuilija.hce.UnifiedLoyaltyHceService
 import fi.jaakkonen.etuilija.scan.ContentResolverBarcodeReader
 import fi.jaakkonen.etuilija.scan.MlKitTextReader
 import fi.jaakkonen.etuilija.ui.MainViewModel
@@ -73,6 +76,25 @@ class MainActivity : ComponentActivity() {
         unregisterReceiver(nfcStateReceiver)
         super.onStop()
     }
+
+    /**
+     * While the app is on screen its cards win over other apps registered for the same AIDs
+     * (e.g. the official Plussa-mobiilikortti), instead of Android asking which one to use.
+     */
+    override fun onResume() {
+        super.onResume()
+        runCatching {
+            cardEmulation()?.setPreferredService(this, ComponentName(this, UnifiedLoyaltyHceService::class.java))
+        }
+    }
+
+    override fun onPause() {
+        runCatching { cardEmulation()?.unsetPreferredService(this) }
+        super.onPause()
+    }
+
+    private fun cardEmulation(): CardEmulation? =
+        NfcAdapter.getDefaultAdapter(this)?.let(CardEmulation::getInstance)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

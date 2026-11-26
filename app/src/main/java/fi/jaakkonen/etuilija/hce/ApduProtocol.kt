@@ -21,8 +21,6 @@ object ApduProtocol {
     // FCI SELECT responses:
     // PPSE Directory response advertising S-Bonus
     const val PPSE_RESPONSE_HEX = "6F31840E325041592E5359532E4444463031A51F5F2D046669656EBF0C1561134F07A00000037900005005424F4E55538701039000"
-    // PSE (legacy contact/contactless directory)
-    const val PSE_RESPONSE_HEX = "6F37840E315041592E5359532E4444463031A5258801015F2D0266699F110101BF0C16DF02020246DF4703800101DF4A089000"
     // S-Bonus Application FCI response:
     const val S_BONUS_FCI_RESPONSE_HEX = "6F1F8407A0000003790000A5145005424F4E55539F38039F1A02BF0C04DF6501029000"
     // K-Plussa Application FCI response:
@@ -81,6 +79,26 @@ object ApduProtocol {
             .padEnd(K_PLUSSA_RECORD_DIGITS, '0')
         val payload = (byteArrayOf(0x01) + digits.hexToBytes()).copyOf(K_PLUSSA_PAYLOAD_LENGTH)
         return "7017DF7414".hexToBytes() + payload + SW_SUCCESS
+    }
+
+    /**
+     * K-Plussa PSE directory: the reply to `SELECT 1PAY.SYS.DDF01`, which is the only command a
+     * K-Group terminal sends for Plussa. Same bytes as the official Plussa-mobiilikortti app:
+     * `6F { 84 <PSE name>, A5 { 88 01 01, 5F2D "fi", 9F11 01 01, BF0C { DF02 0246, DF47 800101,
+     * DF4A <card number, BCD> } } }` + 9000. An odd digit count is left-padded with a zero nibble.
+     */
+    fun buildPlussaPseResponse(cardNumber: String): ByteArray {
+        val digits = cardNumber.filter { it in '0'..'9' }.take(K_PLUSSA_RECORD_DIGITS)
+        val number = digits.padStart(digits.length + digits.length % 2, '0').hexToBytes()
+        val discretionary = tlv("BF0C", "DF02020246DF4703800101".hexToBytes() + tlv("DF4A", number))
+        val proprietary = tlv("A5", "8801015F2D0266699F110101".hexToBytes() + discretionary)
+        return tlv("6F", tlv("84", AID_PSE.hexToBytes()) + proprietary) + SW_SUCCESS
+    }
+
+    /** BER-TLV with a single-byte length, enough for the short templates used here. */
+    private fun tlv(tagHex: String, value: ByteArray): ByteArray {
+        require(value.size < 0x80) { "TLV value too long: ${value.size}" }
+        return tagHex.hexToBytes() + value.size.toByte() + value
     }
 
     fun hexToBytes(hex: String): ByteArray = hex.hexToBytes()
