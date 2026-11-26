@@ -26,6 +26,16 @@ object ApduProtocol {
     // K-Plussa Application FCI response:
     const val K_PLUSSA_FCI_RESPONSE_HEX = "6F188406A00000070901A50EBF0C0BDF4A089000"
 
+    // PSE FCI of a real S-Etukortti (contact interface): directory in SFI 1, languages "fien",
+    // Finnish proprietary data DF02 = 0246 (Finland) and DF47.
+    const val S_BONUS_PSE_FCI_RESPONSE_HEX = "6F2A840E315041592E5359532E4444463031A5188801015F2D046669656EBF0C0BDF02020246DF47037502229000"
+    // Directory record of a real S-Etukortti, reduced to its bonus application entry:
+    // 70 { 61 { 4F A0000003790000, 50 "BONUS" } }
+    const val S_BONUS_DIRECTORY_RECORD_HEX = "701261104F07A00000037900005005424F4E55539000"
+    // GET PROCESSING OPTIONS for the bonus application: format 1 (tag 80), AIP 0000,
+    // AFL = SFI 1 record 1 and SFI 2 record 1, the two records served below.
+    const val S_BONUS_GPO_RESPONSE_HEX = "800A000008010100100101009000"
+
     // SFI record responses:
     // SFI 1 (00 B2 01 0C 00): Expiration and metadata
     const val SFI1_RESPONSE_HEX = "700ADF700100DF71039912319000"

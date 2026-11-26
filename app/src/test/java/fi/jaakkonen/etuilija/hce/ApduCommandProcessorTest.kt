@@ -43,8 +43,8 @@ class ApduCommandProcessorTest {
     }
 
     @Test
-    fun pseSelectWithoutPlussaCardIsNotFound() {
-        cards.remove(CardProvider.K_PLUSSA)
+    fun pseSelectWithoutAnyNfcCardIsNotFound() {
+        cards.clear()
         assertEquals("6A82", send("00A404000E315041592E5359532E444446303100"))
     }
 

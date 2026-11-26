@@ -17,14 +17,24 @@ class ApduCommandProcessor(private val cardNumberFor: (CardProvider) -> String) 
     var sBonusRead: Boolean = false
         private set
 
+    /** A payment directory (PSE/PPSE) was selected last, so SFI 1 is the directory file. */
+    private var directorySelected = false
+
     fun process(apdu: ByteArray?): ByteArray {
         if (apdu == null || apdu.size < 4) return ApduProtocol.SW_UNKNOWN_COMMAND
 
         return when {
             ApduProtocol.isSelectAidCommand(apdu) -> selectAid(ApduProtocol.extractAidHex(apdu))
             ApduProtocol.isSelectFileCommand(apdu) -> ApduProtocol.SW_SUCCESS
-            ApduProtocol.isReadRecordCommand(apdu) -> readRecord(sfi = (apdu[3].toInt() and 0xFF) ushr 3)
-            ApduProtocol.isGetProcessingOptions(apdu) -> ApduProtocol.SW_SUCCESS
+            ApduProtocol.isReadRecordCommand(apdu) -> readRecord(
+                record = apdu[2].toInt() and 0xFF,
+                sfi = (apdu[3].toInt() and 0xFF) ushr 3,
+            )
+            // The bonus application's FCI asks for the terminal country code (PDOL), so the
+            // terminal follows with GET PROCESSING OPTIONS and needs to be told where the records are.
+            ApduProtocol.isGetProcessingOptions(apdu) ->
+                if (selectedApp == CardProvider.S_BONUS) ApduProtocol.hexToBytes(ApduProtocol.S_BONUS_GPO_RESPONSE_HEX)
+                else ApduProtocol.SW_SUCCESS
             ApduProtocol.isGetChallenge(apdu) -> DUMMY_CHALLENGE + ApduProtocol.SW_SUCCESS
             else -> ApduProtocol.SW_SUCCESS
         }
@@ -33,10 +43,23 @@ class ApduCommandProcessor(private val cardNumberFor: (CardProvider) -> String) 
     /** Ends the current NFC session. */
     fun reset() {
         selectedApp = null
+        directorySelected = false
         sBonusRead = false
     }
 
-    private fun selectAid(aid: String): ByteArray = when {
+    private fun selectAid(aid: String): ByteArray {
+        directorySelected = false
+        return selectApplication(aid).also { response ->
+            val isDirectory = aid.startsWith(ApduProtocol.AID_PPSE, ignoreCase = true) ||
+                aid.startsWith(ApduProtocol.AID_PSE, ignoreCase = true)
+            if (isDirectory && response.size > 2) {
+                directorySelected = true
+                selectedApp = null
+            }
+        }
+    }
+
+    private fun selectApplication(aid: String): ByteArray = when {
         aid.isEmpty() -> ApduProtocol.SW_APP_NOT_FOUND
         aid.startsWith(ApduProtocol.AID_S_BONUS, ignoreCase = true) -> {
             selectedApp = CardProvider.S_BONUS
@@ -52,15 +75,28 @@ class ApduCommandProcessor(private val cardNumberFor: (CardProvider) -> String) 
             if (cardNumberFor(CardProvider.S_BONUS).isEmpty()) ApduProtocol.SW_APP_NOT_FOUND
             else ApduProtocol.hexToBytes(ApduProtocol.PPSE_RESPONSE_HEX)
         // K-Group terminals read Plussa straight from the PSE directory, with no further commands.
+        // With only an S-Etukortti, answer like a real S-Etukortti's PSE; its directory file
+        // (SFI 1) then lists the bonus application.
         aid.startsWith(ApduProtocol.AID_PSE, ignoreCase = true) ->
             cardNumberFor(CardProvider.K_PLUSSA).ifEmpty { null }
                 ?.let(ApduProtocol::buildPlussaPseResponse)
-                ?: ApduProtocol.SW_APP_NOT_FOUND
+                ?: if (cardNumberFor(CardProvider.S_BONUS).isEmpty()) ApduProtocol.SW_APP_NOT_FOUND
+                else ApduProtocol.hexToBytes(ApduProtocol.S_BONUS_PSE_FCI_RESPONSE_HEX)
         else -> ApduProtocol.SW_APP_NOT_FOUND
     }
 
-    private fun readRecord(sfi: Int): ByteArray = when (sfi) {
-        1 -> ApduProtocol.hexToBytes(ApduProtocol.SFI1_RESPONSE_HEX)
+    private fun readRecord(record: Int, sfi: Int): ByteArray = when (sfi) {
+        // Under a payment directory SFI 1 is the directory file: one record naming the bonus
+        // application, as on a real S-Etukortti. Both PSE replies point terminals here (88 01 01).
+        1 -> if (directorySelected) {
+            if (record == 1 && cardNumberFor(CardProvider.S_BONUS).isNotEmpty()) {
+                ApduProtocol.hexToBytes(ApduProtocol.S_BONUS_DIRECTORY_RECORD_HEX)
+            } else {
+                ApduProtocol.SW_RECORD_NOT_FOUND
+            }
+        } else {
+            ApduProtocol.hexToBytes(ApduProtocol.SFI1_RESPONSE_HEX)
+        }
         2 -> cardNumberFor(CardProvider.S_BONUS).ifEmpty { null }
             ?.let { ApduProtocol.buildSfi2CardRecord(it).also { sBonusRead = true } }
             ?: ApduProtocol.SW_RECORD_NOT_FOUND
