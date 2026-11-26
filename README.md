@@ -2,7 +2,8 @@
 
 Finnish loyalty cards on Android, without the chain apps.
 
-- **S-Etukortti, K-Plussa** – emulated over NFC (HCE) in the background. Tap the phone at checkout; Google Wallet stays the default for payment.
+- **K-Plussa** – emulated over NFC (HCE) in the background. Tap the phone at checkout with the screen on; Google Wallet stays the default for payment.
+- **S-Etukortti** – over NFC while Etuilija is open: tap for the Bonus, then tap again to pay. S-Group terminals look for the card where payment cards are, so Android only lets an open app answer.
 - **Lidl Plus** – QR code for the checkout scanner, also from a Quick Settings tile.
 
 Add a number by typing it, scanning the card's barcode, or picking a screenshot of the chain app. Screenshots that show the number only as text are read with on-device text recognition when Google Play services is available. The app has no internet permission.

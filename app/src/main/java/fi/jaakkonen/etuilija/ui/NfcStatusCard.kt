@@ -25,6 +25,10 @@ import fi.jaakkonen.etuilija.R
 fun NfcStatusCard(
     status: NfcStatus,
     hasNfcCard: Boolean,
+    hasSBonus: Boolean,
+    hasKPlussa: Boolean,
+    sBonusBlocked: Boolean,
+    onOpenPaymentSettings: () -> Unit,
     onOpenNfcSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -38,6 +42,9 @@ fun NfcStatusCard(
     val (title, description) = when {
         status == NfcStatus.UNSUPPORTED -> R.string.nfc_unsupported_title to R.string.nfc_unsupported_desc
         status == NfcStatus.DISABLED -> R.string.nfc_disabled_title to R.string.nfc_disabled_desc
+        hasSBonus && sBonusBlocked -> R.string.s_bonus_blocked_title to R.string.s_bonus_blocked_desc
+        hasSBonus && hasKPlussa -> R.string.hce_active_title to R.string.hce_active_desc_both
+        hasSBonus -> R.string.hce_active_title to R.string.hce_active_desc_s
         hasNfcCard -> R.string.hce_active_title to R.string.hce_active_desc
         else -> R.string.nfc_no_cards_title to R.string.nfc_no_cards_desc
     }
@@ -72,10 +79,11 @@ fun NfcStatusCard(
                     Text(stringResource(description), style = MaterialTheme.typography.bodySmall, color = content.copy(alpha = 0.72f))
                 }
             }
-            if (status == NfcStatus.DISABLED) {
+            val needsPaymentSetting = status == NfcStatus.READY && hasSBonus && sBonusBlocked
+            if (status == NfcStatus.DISABLED || needsPaymentSetting) {
                 Spacer(Modifier.height(12.dp))
                 FilledTonalButton(
-                    onClick = onOpenNfcSettings,
+                    onClick = if (needsPaymentSetting) onOpenPaymentSettings else onOpenNfcSettings,
                     modifier = Modifier.align(Alignment.End),
                 ) {
                     Icon(Icons.Filled.Settings, contentDescription = null, modifier = Modifier.size(18.dp))

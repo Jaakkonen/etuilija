@@ -6,7 +6,7 @@ import android.util.Log
 import fi.jaakkonen.etuilija.data.LoyaltyCardRepository
 
 /** Thin Android wrapper around [ApduCommandProcessor]; never lets an exception reach the NFC stack. */
-class UnifiedLoyaltyHceService : HostApduService() {
+open class UnifiedLoyaltyHceService : HostApduService() {
 
     private lateinit var processor: ApduCommandProcessor
 
@@ -32,6 +32,7 @@ class UnifiedLoyaltyHceService : HostApduService() {
 
     override fun onDeactivated(reason: Int) {
         Log.i(TAG, "HCE session deactivated (reason=$reason, app=${processor.selectedApp})")
+        if (processor.sBonusRead) HceEvents.notifySBonusRead()
         processor.reset()
     }
 

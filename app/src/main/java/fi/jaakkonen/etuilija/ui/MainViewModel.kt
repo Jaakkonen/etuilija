@@ -46,12 +46,22 @@ data class WalletUiState(
     val nfcStatus: NfcStatus = NfcStatus.READY,
     val showLidlQr: Boolean = false,
     val message: UserMessage? = null,
+    /** False once the terminal has read the S-Etukortti, until the app is next brought to the front. */
+    val sBonusTapArmed: Boolean = true,
+    /** The phone's NFC settings do not let an open app answer in place of the payment app. */
+    val sBonusTapBlocked: Boolean = false,
 ) {
     fun card(provider: CardProvider): CardUiState = cards.first { it.provider == provider }
     /** Cards shown as full card faces, in the user's order. */
     val configuredCards: List<CardUiState> get() = cards.filter { it.isConfigured }
     /** Cards not set up yet, offered as compact "add" tiles. */
     val unconfiguredCards: List<CardUiState> get() = cards.filterNot { it.isConfigured }
+    /**
+     * Whether Etuilija should answer the payment directory right now: only with an S-Etukortti,
+     * and only until it has been read, so the next tap goes to the payment app.
+     */
+    val answersPaymentDirectory: Boolean
+        get() = sBonusTapArmed && card(CardProvider.S_BONUS).isConfigured
     val hasNfcCard: Boolean get() = cards.any { it.provider.usesNfc && it.isConfigured }
 }
 
@@ -205,6 +215,18 @@ class MainViewModel(
     }
 
     // --- Misc ----------------------------------------------------------------------------
+
+    /** The app came to the front: the next tap at an S-Group terminal is for the Bonus again. */
+    fun armSBonusTap() = _state.update { it.copy(sBonusTapArmed = true) }
+
+    /** A terminal read the S-Etukortti: hand payment taps back to the payment app. */
+    fun onSBonusRead() {
+        if (!_state.value.sBonusTapArmed) return
+        _state.update { it.copy(sBonusTapArmed = false) }
+        showMessage(R.string.msg_s_bonus_read, kind = MessageKind.SUCCESS)
+    }
+
+    fun setSBonusTapBlocked(blocked: Boolean) = _state.update { it.copy(sBonusTapBlocked = blocked) }
 
     fun setNfcStatus(status: NfcStatus) = _state.update { it.copy(nfcStatus = status) }
 

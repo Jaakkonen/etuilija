@@ -15,3 +15,4 @@ result*
 
 # Release signing key and its passwords: never commit, back up separately.
 /signing/
+.kotlin/

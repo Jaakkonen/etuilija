@@ -13,6 +13,10 @@ class ApduCommandProcessor(private val cardNumberFor: (CardProvider) -> String) 
     var selectedApp: CardProvider? = null
         private set
 
+    /** True once the S-Bonus card number record has been handed to the terminal in this session. */
+    var sBonusRead: Boolean = false
+        private set
+
     fun process(apdu: ByteArray?): ByteArray {
         if (apdu == null || apdu.size < 4) return ApduProtocol.SW_UNKNOWN_COMMAND
 
@@ -29,6 +33,7 @@ class ApduCommandProcessor(private val cardNumberFor: (CardProvider) -> String) 
     /** Ends the current NFC session. */
     fun reset() {
         selectedApp = null
+        sBonusRead = false
     }
 
     private fun selectAid(aid: String): ByteArray = when {
@@ -41,8 +46,11 @@ class ApduCommandProcessor(private val cardNumberFor: (CardProvider) -> String) 
             selectedApp = CardProvider.K_PLUSSA
             ApduProtocol.hexToBytes(ApduProtocol.K_PLUSSA_FCI_RESPONSE_HEX)
         }
+        // S-Group terminals look for the bonus card in the payment directory. Without an
+        // S-Etukortti there is nothing to advertise, so the terminal is told to look elsewhere.
         aid.startsWith(ApduProtocol.AID_PPSE, ignoreCase = true) ->
-            ApduProtocol.hexToBytes(ApduProtocol.PPSE_RESPONSE_HEX)
+            if (cardNumberFor(CardProvider.S_BONUS).isEmpty()) ApduProtocol.SW_APP_NOT_FOUND
+            else ApduProtocol.hexToBytes(ApduProtocol.PPSE_RESPONSE_HEX)
         // K-Group terminals read Plussa straight from the PSE directory, with no further commands.
         aid.startsWith(ApduProtocol.AID_PSE, ignoreCase = true) ->
             cardNumberFor(CardProvider.K_PLUSSA).ifEmpty { null }
@@ -54,7 +62,7 @@ class ApduCommandProcessor(private val cardNumberFor: (CardProvider) -> String) 
     private fun readRecord(sfi: Int): ByteArray = when (sfi) {
         1 -> ApduProtocol.hexToBytes(ApduProtocol.SFI1_RESPONSE_HEX)
         2 -> cardNumberFor(CardProvider.S_BONUS).ifEmpty { null }
-            ?.let(ApduProtocol::buildSfi2CardRecord)
+            ?.let { ApduProtocol.buildSfi2CardRecord(it).also { sBonusRead = true } }
             ?: ApduProtocol.SW_RECORD_NOT_FOUND
         else -> if (selectedApp == CardProvider.K_PLUSSA) {
             cardNumberFor(CardProvider.K_PLUSSA).ifEmpty { null }

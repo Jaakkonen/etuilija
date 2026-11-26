@@ -9,6 +9,12 @@
     <!-- NFC status -->
     <string name="hce_active_title">NFC cards active</string>
     <string name="hce_active_desc">Hold your phone to the card reader at checkout with the screen on. No need to open the app; Google Wallet stays your payment card.</string>
+    <string name="hce_active_desc_s">At S-Group checkouts, open Etuilija and hold your phone to the card reader for the Bonus. Then tap again to pay as usual.</string>
+    <string name="hce_active_desc_both">K-Plussa: hold your phone to the reader with the screen on, no need to open the app. S-Etukortti: open Etuilija first, tap for the Bonus, then tap again to pay.</string>
+    <string name="hce_sbonus_tap_desc">S-Etukortti while Etuilija is open</string>
+    <string name="msg_s_bonus_read">S-Etukortti read – you can now pay</string>
+    <string name="s_bonus_blocked_title">S-Etukortti needs a setting</string>
+    <string name="s_bonus_blocked_desc">In the phone\'s contactless payment settings, allow an open app to be used instead of the default payment app. Otherwise the checkout terminal can\'t see your S-Etukortti.</string>
     <string name="nfc_no_cards_title">NFC ready</string>
     <string name="nfc_no_cards_desc">Add your S-Etukortti or K-Plussa number to register purchases by tapping your phone at checkout.</string>
     <string name="nfc_disabled_title">NFC is turned off</string>
@@ -19,7 +25,7 @@
 
     <!-- Card Brand Details -->
     <string name="s_bonus_title" translatable="false">S-Etukortti</string>
-    <string name="s_bonus_subtitle">Prisma, S-Market, Sale (NFC)</string>
+    <string name="s_bonus_subtitle">Prisma, S-market, Alepa (NFC, app open)</string>
     <string name="s_bonus_placeholder" translatable="false">6004 07xx xxxx xxxx x</string>
 
     <string name="k_plussa_title" translatable="false">K-Plussa</string>

@@ -8,6 +8,12 @@
     <!-- NFC status -->
     <string name="hce_active_title">NFC-kortit käytössä</string>
     <string name="hce_active_desc">Näytä puhelinta kassan kortinlukijalle näytön ollessa päällä. Sovellusta ei tarvitse avata, ja Google Wallet pysyy maksukorttinasi.</string>
+    <string name="hce_active_desc_s">S-ryhmän kassalla avaa Etuilija ja näytä puhelinta kortinlukijalle, niin Bonus kirjautuu. Maksa sen jälkeen tavalliseen tapaan näyttämällä puhelinta uudelleen.</string>
+    <string name="hce_active_desc_both">K-Plussa: näytä puhelinta lukijalle näytön ollessa päällä, sovellusta ei tarvitse avata. S-Etukortti: avaa ensin Etuilija, näytä puhelinta Bonusta varten ja maksa sitten näyttämällä uudelleen.</string>
+    <string name="hce_sbonus_tap_desc">S-Etukortti, kun Etuilija on auki</string>
+    <string name="msg_s_bonus_read">S-Etukortti luettu – voit nyt maksaa</string>
+    <string name="s_bonus_blocked_title">S-Etukortti tarvitsee asetuksen</string>
+    <string name="s_bonus_blocked_desc">Salli puhelimen lähimaksuasetuksista, että avoinna oleva sovellus saa ohittaa oletusmaksusovelluksen. Muuten maksupääte ei näe S-Etukorttiasi.</string>
     <string name="nfc_no_cards_title">NFC valmiina</string>
     <string name="nfc_no_cards_desc">Lisää S-Etukortin tai K-Plussan numero, niin ostokset kirjautuvat näyttämällä puhelinta kassalla.</string>
     <string name="nfc_disabled_title">NFC on pois päältä</string>
@@ -17,7 +23,7 @@
     <string name="action_open_nfc_settings">Avaa NFC-asetukset</string>
 
     <!-- Card Brand Details -->
-    <string name="s_bonus_subtitle">Prisma, S-Market, Sale (NFC)</string>
+    <string name="s_bonus_subtitle">Prisma, S-market, Alepa (NFC, sovellus auki)</string>
     <string name="k_plussa_subtitle">K-Citymarket, K-Supermarket (NFC)</string>
     <string name="lidl_subtitle">QR-koodi kassan lukijalle</string>
 
