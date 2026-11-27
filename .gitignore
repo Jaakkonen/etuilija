@@ -1,18 +1,1 @@
-*.iml
-.gradle
-/local.properties
-/.idea
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
-app/build/
-*.apk
-app/.jqwik-database
-result*
-
-# Release signing key and its passwords: never commit, back up separately.
-/signing/
-.kotlin/
+/ignored/
