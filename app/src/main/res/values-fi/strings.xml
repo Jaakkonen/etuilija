@@ -8,12 +8,7 @@
     <!-- NFC status -->
     <string name="hce_active_title">NFC-kortit käytössä</string>
     <string name="hce_active_desc">Näytä puhelinta kassan kortinlukijalle näytön ollessa päällä. Sovellusta ei tarvitse avata, ja Google Wallet pysyy maksukorttinasi.</string>
-    <string name="hce_active_desc_s">S-ryhmän kassalla avaa Etuilija ja näytä puhelinta kortinlukijalle, niin Bonus kirjautuu. Maksa sen jälkeen tavalliseen tapaan näyttämällä puhelinta uudelleen.</string>
-    <string name="hce_active_desc_both">K-Plussa: näytä puhelinta lukijalle näytön ollessa päällä, sovellusta ei tarvitse avata. S-Etukortti: avaa ensin Etuilija, näytä puhelinta Bonusta varten ja maksa sitten näyttämällä uudelleen.</string>
-    <string name="hce_sbonus_tap_desc">S-Etukortti, kun Etuilija on auki</string>
-    <string name="msg_s_bonus_read">S-Etukortti luettu – voit nyt maksaa</string>
-    <string name="s_bonus_blocked_title">S-Etukortti tarvitsee asetuksen</string>
-    <string name="s_bonus_blocked_desc">Salli puhelimen lähimaksuasetuksista, että avoinna oleva sovellus saa ohittaa oletusmaksusovelluksen. Muuten maksupääte ei näe S-Etukorttiasi.</string>
+    <string name="msg_s_bonus_read">S-Etukortti luettu</string>
     <string name="action_read_card">Lue S-Etukortistani (NFC)</string>
     <string name="action_read_card_plussa">Lue Plussa-kortistani (NFC)</string>
     <string name="read_card_hint_plussa">Pidä lähimaksukorttia, jossa on K-Plussa, tai puhelinta, jossa Plussa-sovellus on auki, tämän puhelimen takana. Sirutonta Plussa-korttia ei voi lukea.</string>
@@ -21,7 +16,7 @@
     <string name="msg_k_card_read">K-Plussa luettu ja tallennettu</string>
     <string name="msg_k_card_read_failed">Kortilta ei löytynyt K-Plussa-numeroa – kirjoita numero tai lue viivakoodi</string>
     <string name="action_read_card_cancel">Lopeta lukeminen</string>
-    <string name="read_card_hint">Suositus: pidä muovista S-Etukorttiasi kerran puhelimen takana. Sen jälkeen Etuilija vastaa maksupäätteelle täsmälleen kuten korttisi.</string>
+    <string name="read_card_hint">Valinnainen: pidä muovista S-Etukorttiasi kerran puhelimen takana. Sen jälkeen Etuilija vastaa maksupäätteelle täsmälleen kuten korttisi.</string>
     <string name="read_card_waiting">Pidä S-Etukorttia puhelimen takana paikallaan…</string>
     <string name="read_card_done">Korttisi on luettu. Etuilija vastaa maksupäätteelle täsmälleen kuten se.</string>
     <string name="msg_s_card_read">S-Etukortti luettu ja tallennettu</string>
@@ -36,7 +31,7 @@
     <string name="action_open_nfc_settings">Avaa NFC-asetukset</string>
 
     <!-- Card Brand Details -->
-    <string name="s_bonus_subtitle">Prisma, S-market, Alepa (NFC, sovellus auki)</string>
+    <string name="s_bonus_subtitle">Prisma, S-market, Alepa (NFC)</string>
     <string name="k_plussa_subtitle">K-Citymarket, K-Supermarket (NFC)</string>
     <string name="lidl_subtitle">QR-koodi kassan lukijalle</string>
 

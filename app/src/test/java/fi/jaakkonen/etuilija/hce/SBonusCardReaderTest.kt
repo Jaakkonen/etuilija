@@ -81,7 +81,6 @@ class SBonusCardReaderTest {
         val cards = mapOf(CardProvider.S_BONUS to "600407123456789012", CardProvider.K_PLUSSA to "7032401234567890")
         val processor = ApduCommandProcessor({ capture }) { cards[it].orEmpty() }
         fun terminal(hex: String) = processor.process(hex.hexToBytes()).toHex()
-        assertEquals(ApduProtocol.PPSE_RESPONSE_HEX, terminal("00A404000E325041592E5359532E4444463031"))
         assertEquals(ApduProtocol.buildPlussaPseResponse("7032401234567890").toHex(),
             terminal("00A404000E315041592E5359532E4444463031"))
         assertEquals(ApduProtocol.S_BONUS_DIRECTORY_RECORD_HEX, terminal("00B2010C00"))

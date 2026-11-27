@@ -195,26 +195,10 @@ class MainViewModelTest {
     }
 
     @Test
-    fun paymentDirectoryIsAnsweredOnlyWithAnSEtukorttiWaitingToBeRead() {
+    fun terminalReadingTheSEtukorttiIsConfirmed() {
         val vm = viewModel()
-        assertFalse(vm.s.answersPaymentDirectory)
-
-        repository.saveCardNumber(CardProvider.S_BONUS, "600407123456789012")
-        val withCard = viewModel()
-        assertTrue(withCard.s.answersPaymentDirectory)
-
-        withCard.onSBonusRead()
-        assertFalse(withCard.s.answersPaymentDirectory)
-        assertEquals(R.string.msg_s_bonus_read, withCard.s.message?.text)
-
-        withCard.armSBonusTap()
-        assertTrue(withCard.s.answersPaymentDirectory)
-    }
-
-    @Test
-    fun kPlussaAloneNeverTakesOverThePaymentDirectory() {
-        repository.saveCardNumber(CardProvider.K_PLUSSA, "7032401234567890")
-        assertFalse(viewModel().s.answersPaymentDirectory)
+        vm.onSBonusRead()
+        assertEquals(R.string.msg_s_bonus_read, vm.s.message?.text)
     }
 
     private val capture = mapOf(

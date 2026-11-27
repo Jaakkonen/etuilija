@@ -8,68 +8,74 @@ import org.junit.Test
 import java.io.File
 
 /**
- * Plays an S-Group terminal against the HCE command processor: payment directory first, then the
- * bonus application it advertises, then the records. Unlike the K-Plussa flow there is no official
- * implementation to compare with; this checks that the exchange is internally consistent.
+ * Plays an S-Group terminal against the HCE command processor. The commands and the expected
+ * replies are the ones recorded at an S-market terminal reading S-mobiili (NFC snoop log,
+ * 2026-11-27), with a test card number in place of the real one.
  */
 class SBonusTerminalFlowTest {
 
-    private val number = "600407123456789012"
+    private val number = "60040712345678901"
     private val cards = mutableMapOf(CardProvider.S_BONUS to number)
     private val processor = ApduCommandProcessor { cards[it].orEmpty() }
 
     private fun send(hex: String): String = processor.process(hex.hexToBytes()).toHex()
 
-    private val selectPpse = "00A404000E325041592E5359532E444446303100"
+    private val selectBonus = "00A4040007A000000379000000"
+    private val fci = "6F1F8407A0000003790000A5145005424F4E55539F38039F1A02BF0C04DF6501029000"
 
     @Test
-    fun terminalFindsTheBonusApplicationThroughThePaymentDirectoryAndReadsTheNumber() {
-        // 1. SELECT 2PAY.SYS.DDF01 -> directory entry (tag 4F) names the bonus application.
-        val directory = send(selectPpse)
-        assertTrue(directory.endsWith("9000"))
-        val entry = directory.indexOf("4F07")
-        assertTrue("no application entry in the directory", entry > 0)
-        val advertisedAid = directory.substring(entry + 4, entry + 4 + 14)
-        assertEquals(ApduProtocol.AID_S_BONUS, advertisedAid)
+    fun answersTheTerminalLikeSMobiili() {
+        // The terminal first probes applications Etuilija does not have.
+        assertEquals("6A82", send("00A4040010A000000077010800070000FE0000010000"))
 
-        // 2. SELECT the advertised application -> FCI echoing the same AID.
-        val fci = send("00A4040007${advertisedAid}00")
-        assertTrue(fci.startsWith("6F") && fci.endsWith("9000"))
-        assertTrue(fci.contains("8407$advertisedAid"))
+        // It selects the bonus application by name, not through a payment directory.
+        assertEquals(fci, send(selectBonus))
         assertEquals(CardProvider.S_BONUS, processor.selectedApp)
         assertFalse(processor.sBonusRead)
 
-        // 3. READ RECORD 1 of SFI 1 and SFI 2 -> the second carries the card number in BCD.
-        assertTrue(send("00B2010C00").endsWith("9000"))
-        assertEquals("700CDF6609${number}9000", send("00B2011400"))
+        // SFI 1: the card number, then "record not found" ends the file.
+        assertEquals("700CDF660960040712345678901F9000", send("00B2010C00"))
         assertTrue(processor.sBonusRead)
+        assertEquals("6A83", send("00B2020C00"))
 
-        // 4. Field off: the session is over and nothing leaks into the next tap.
+        // It selects again and reads SFI 3 the same way.
+        assertEquals(fci, send(selectBonus))
+        assertEquals("7017DF741401010000000000000000000000000000000000009000", send("00B2011C00"))
+        assertEquals("6A83", send("00B2021C00"))
+
+        // Field off: the session is over and nothing leaks into the next tap.
         processor.reset()
         assertFalse(processor.sBonusRead)
     }
 
+    /** A real card keeps its validity in SFI 2; files that do not exist say so. */
     @Test
-    fun seventeenDigitNumberIsPaddedWithF() {
-        cards[CardProvider.S_BONUS] = "60040712345678901"
-        assertEquals("700CDF660960040712345678901F9000", send("00B2011400"))
+    fun otherFilesMatchARealCard() {
+        send(selectBonus)
+        assertEquals("700ADF700100DF71039912319000", send("00B2011400"))
+        assertEquals("6A83", send("00B2021400"))
+        assertEquals("6A83", send("00B2012400"))
     }
 
     @Test
-    fun withoutAnSEtukorttiThePaymentDirectoryIsNotAnswered() {
+    fun eighteenDigitNumberFillsTheRecord() {
+        cards[CardProvider.S_BONUS] = "600407123456789012"
+        send(selectBonus)
+        assertEquals("700CDF66096004071234567890129000", send("00B2010C00"))
+    }
+
+    @Test
+    fun withoutAnSEtukorttiThereAreNoRecords() {
         cards.clear()
-        assertEquals("6A82", send(selectPpse))
-        assertEquals("6A83", send("00B2011400"))
+        send(selectBonus)
+        assertEquals("6A83", send("00B2010C00"))
         assertFalse(processor.sBonusRead)
     }
 
     @Test
-    fun directoryTemplateLengthsAreConsistent() {
-        val body = ApduProtocol.PPSE_RESPONSE_HEX.dropLast(4).hexToBytes()
-        assertEquals(0x6F.toByte(), body[0])
+    fun fciTemplateLengthsAreConsistent() {
+        val body = ApduProtocol.S_BONUS_FCI_RESPONSE_HEX.dropLast(4).hexToBytes()
         assertEquals(body.size - 2, body[1].toInt())
-        val fci = ApduProtocol.S_BONUS_FCI_RESPONSE_HEX.dropLast(4).hexToBytes()
-        assertEquals(fci.size - 2, fci[1].toInt())
     }
 
     /**
@@ -88,8 +94,8 @@ class SBonusTerminalFlowTest {
         assertEquals("701261104F07A00000037900005005424F4E55539000", send("00B2010C00"))
         assertEquals("6A83", send("00B2020C00"))
         // Selecting the application switches SFI 1 back to the application's own record.
-        send("00A4040007A0000003790000")
-        assertEquals(ApduProtocol.SFI1_RESPONSE_HEX, send("00B2010C00"))
+        send(selectBonus)
+        assertEquals("700CDF660960040712345678901F9000", send("00B2010C00"))
     }
 
     /** With both cards, the K-Plussa reply to 1PAY must still lead an S terminal to the bonus card. */
@@ -110,11 +116,11 @@ class SBonusTerminalFlowTest {
         assertEquals("6A83", send("00B2010C00"))
     }
 
-    /** The FCI carries a PDOL, so GET PROCESSING OPTIONS must return a usable AIP/AFL. */
+    /** The FCI carries a PDOL, so GET PROCESSING OPTIONS must point at records that exist. */
     @Test
-    fun processingOptionsPointAtTheTwoRecordsThatExist() {
-        send("00A4040007A0000003790000")
-        val gpo = send("80A8000004830202460 0".replace(" ", ""))
+    fun processingOptionsPointAtRecordsThatExist() {
+        send(selectBonus)
+        val gpo = send("80A80000048302024600")
         assertEquals("800A000008010100100101009000", gpo)
         // Follow the AFL exactly as a terminal would: (SFI << 3 | 4) as P2, first..last record.
         val afl = gpo.substring(8, gpo.length - 4).chunked(8)
@@ -124,8 +130,7 @@ class SBonusTerminalFlowTest {
                 send("00B2%02X%02X00".format(rec, (sfi shl 3) or 4))
             }
         }
-        assertEquals(listOf(ApduProtocol.SFI1_RESPONSE_HEX, "700CDF6609${number}9000"), records)
-        assertTrue(processor.sBonusRead)
+        assertEquals(listOf("700CDF660960040712345678901F9000", ApduProtocol.S_BONUS_VALIDITY_RECORD_HEX), records)
     }
 
     @Test
@@ -134,20 +139,16 @@ class SBonusTerminalFlowTest {
     }
 
     /**
-     * The payment directory must be registered by the foreground-only service and nowhere else,
-     * or Etuilija would compete with the payment app when it is not open.
+     * Etuilija must never register the payment directory (2PAY.SYS.DDF01): that would take payment
+     * taps away from the payment app. The terminal finds the bonus application by its own name.
      */
     @Test
-    fun paymentDirectoryIsRegisteredOnlyByTheForegroundService() {
-        val tap = File("src/main/res/xml/apduservice_sbonus_tap.xml").readText()
-        val always = File("src/main/res/xml/apduservice.xml").readText()
-        assertTrue(tap.contains("""android:name="${ApduProtocol.AID_PPSE}""""))
-        assertTrue(tap.contains("""android:category="other""""))
-        assertFalse(tap.contains("payment\""))
-        assertFalse(always.contains(ApduProtocol.AID_PPSE))
-        assertTrue(always.contains("""android:name="${ApduProtocol.AID_S_BONUS}""""))
-        val manifest = File("src/main/AndroidManifest.xml").readText()
-        assertTrue(manifest.contains(".hce.SBonusTapHceService"))
-        assertTrue(manifest.contains("@xml/apduservice_sbonus_tap"))
+    fun onlyTheBonusApplicationIsRegisteredNotThePaymentDirectory() {
+        val services = File("src/main/res/xml").listFiles()!!.filter { it.name.startsWith("apduservice") }
+        assertEquals(listOf("apduservice.xml"), services.map { it.name })
+        val xml = services.single().readText()
+        assertFalse(xml.contains(ApduProtocol.AID_PPSE))
+        assertFalse(xml.contains("payment\""))
+        assertTrue(xml.contains("""android:name="${ApduProtocol.AID_S_BONUS}""""))
     }
 }

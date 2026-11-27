@@ -18,11 +18,11 @@ class ApduCommandProcessorTest {
 
     @Test
     fun sBonusSessionReturnsCardRecord() {
-        assertEquals(ApduProtocol.PPSE_RESPONSE_HEX, send("00A404000E325041592E5359532E444446303100"))
+        assertEquals("6A82", send("00A404000E325041592E5359532E444446303100"))
         assertEquals(ApduProtocol.S_BONUS_FCI_RESPONSE_HEX, send("00A4040007A000000379000000"))
         assertEquals(CardProvider.S_BONUS, processor.selectedApp)
-        assertEquals(ApduProtocol.SFI1_RESPONSE_HEX, send("00B2010C00"))
-        assertEquals("700CDF6609600407123456789012" + "9000", send("00B2011400"))
+        assertEquals("700CDF6609600407123456789012" + "9000", send("00B2010C00"))
+        assertEquals(ApduProtocol.S_BONUS_VALIDITY_RECORD_HEX, send("00B2011400"))
     }
 
     @Test
@@ -57,8 +57,9 @@ class ApduCommandProcessorTest {
     }
 
     @Test
-    fun otherSfiWithoutPlussaSelectionIsSuccess() {
-        assertEquals("9000", send("00B2011C00"))
+    fun withoutPlussaSelectionRecordsAreTheBonusApplications() {
+        assertEquals(ApduProtocol.S_BONUS_SFI3_RECORD_HEX, send("00B2011C00"))
+        assertEquals("6A83", send("00B2012400"))
     }
 
     @Test
@@ -72,7 +73,7 @@ class ApduCommandProcessorTest {
         send("00A4040007A000000709010000")
         processor.reset()
         assertNull(processor.selectedApp)
-        assertEquals("9000", send("00B2011C00"))
+        assertEquals(ApduProtocol.S_BONUS_SFI3_RECORD_HEX, send("00B2011C00"))
     }
 
     @Test

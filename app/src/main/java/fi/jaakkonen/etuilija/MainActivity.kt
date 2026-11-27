@@ -26,7 +26,6 @@ import fi.jaakkonen.etuilija.hce.HceEvents
 import fi.jaakkonen.etuilija.hce.PlussaCardReader
 import fi.jaakkonen.etuilija.model.CardProvider
 import fi.jaakkonen.etuilija.hce.SBonusCardReader
-import fi.jaakkonen.etuilija.hce.SBonusTapHceService
 import fi.jaakkonen.etuilija.hce.UnifiedLoyaltyHceService
 import fi.jaakkonen.etuilija.scan.ContentResolverBarcodeReader
 import fi.jaakkonen.etuilija.scan.MlKitTextReader
@@ -68,15 +67,10 @@ class MainActivity : ComponentActivity() {
         // Only on a fresh launch: a configuration change must not reopen a dismissed QR dialog.
         if (savedInstanceState == null) handleIntent(intent)
         lifecycleScope.launch {
-            // setPreferredService is only allowed while resumed.
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 launch { HceEvents.sBonusRead.collect { viewModel.onSBonusRead() } }
-                launch {
-                    viewModel.state.map { it.cardReadRequest }.distinctUntilChanged()
-                        .collect(::setCardReader)
-                }
-                viewModel.state.map { it.answersPaymentDirectory }.distinctUntilChanged()
-                    .collect(::applyPreferredService)
+                viewModel.state.map { it.cardReadRequest }.distinctUntilChanged()
+                    .collect(::setCardReader)
             }
         }
         setContent {
@@ -104,29 +98,13 @@ class MainActivity : ComponentActivity() {
     /**
      * While the app is on screen its cards win over other apps registered for the same AIDs
      * (e.g. the official Plussa-mobiilikortti), instead of Android asking which one to use.
-     * With an S-Etukortti waiting to be read, the preferred service is the one that also answers
-     * the payment directory; once it has been read, payment taps go back to the payment app.
+     * Only allowed while resumed.
      */
-    private fun applyPreferredService(answerPaymentDirectory: Boolean) {
-        val emulation = cardEmulation() ?: return
-        fun prefer(service: Class<*>): Boolean =
-            runCatching { emulation.setPreferredService(this, ComponentName(this, service)) }.getOrDefault(false)
-
-        if (!answerPaymentDirectory) {
-            prefer(UnifiedLoyaltyHceService::class.java)
-            return
-        }
-        // Before Android 15 this is refused unless the user lets an open app override the
-        // default payment app; fall back so the other cards keep their foreground priority.
-        val allowed = prefer(SBonusTapHceService::class.java)
-        if (!allowed) prefer(UnifiedLoyaltyHceService::class.java)
-        viewModel.setSBonusTapBlocked(!allowed)
-    }
-
     override fun onResume() {
         super.onResume()
-        viewModel.armSBonusTap()
-        applyPreferredService(viewModel.state.value.answersPaymentDirectory)
+        runCatching {
+            cardEmulation()?.setPreferredService(this, ComponentName(this, UnifiedLoyaltyHceService::class.java))
+        }
     }
 
     /**

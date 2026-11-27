@@ -44,7 +44,7 @@ class ApduProtocolTest {
     @Test
     fun testBuildSfi2CardRecord() {
         val card = "6004071234567890"
-        val record = ApduProtocol.buildSfi2CardRecord(card)
+        val record = ApduProtocol.buildSBonusCardRecord(card)
 
         // Must start with 70 0C DF 66 09
         val hex = record.toHex()
@@ -87,7 +87,7 @@ class ApduProtocolTest {
 
     @Test
     fun sBonusRecordPadsWithF() {
-        val hex = ApduProtocol.buildSfi2CardRecord("6004071234").toHex()
+        val hex = ApduProtocol.buildSBonusCardRecord("6004071234").toHex()
         assertEquals("700CDF6609" + "6004071234FFFFFFFF" + "9000", hex)
     }
 

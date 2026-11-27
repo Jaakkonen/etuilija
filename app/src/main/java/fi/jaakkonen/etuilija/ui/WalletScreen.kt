@@ -99,10 +99,6 @@ fun WalletScreen(viewModel: MainViewModel) {
                 NfcStatusCard(
                     status = state.nfcStatus,
                     hasNfcCard = state.hasNfcCard,
-                    hasSBonus = state.card(CardProvider.S_BONUS).isConfigured,
-                    hasKPlussa = state.card(CardProvider.K_PLUSSA).isConfigured,
-                    sBonusBlocked = state.sBonusTapBlocked,
-                    onOpenPaymentSettings = { openNfcSettings(context, Settings.ACTION_NFC_PAYMENT_SETTINGS) },
                     onOpenNfcSettings = { openNfcSettings(context) },
                     modifier = Modifier.animateItem(),
                 )

@@ -6,7 +6,7 @@ import android.util.Log
 import fi.jaakkonen.etuilija.data.LoyaltyCardRepository
 
 /** Thin Android wrapper around [ApduCommandProcessor]; never lets an exception reach the NFC stack. */
-open class UnifiedLoyaltyHceService : HostApduService() {
+class UnifiedLoyaltyHceService : HostApduService() {
 
     private lateinit var processor: ApduCommandProcessor
 

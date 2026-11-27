@@ -9,12 +9,7 @@
     <!-- NFC status -->
     <string name="hce_active_title">NFC cards active</string>
     <string name="hce_active_desc">Hold your phone to the card reader at checkout with the screen on. No need to open the app; Google Wallet stays your payment card.</string>
-    <string name="hce_active_desc_s">At S-Group checkouts, open Etuilija and hold your phone to the card reader for the Bonus. Then tap again to pay as usual.</string>
-    <string name="hce_active_desc_both">K-Plussa: hold your phone to the reader with the screen on, no need to open the app. S-Etukortti: open Etuilija first, tap for the Bonus, then tap again to pay.</string>
-    <string name="hce_sbonus_tap_desc">S-Etukortti while Etuilija is open</string>
-    <string name="msg_s_bonus_read">S-Etukortti read – you can now pay</string>
-    <string name="s_bonus_blocked_title">S-Etukortti needs a setting</string>
-    <string name="s_bonus_blocked_desc">In the phone\'s contactless payment settings, allow an open app to be used instead of the default payment app. Otherwise the checkout terminal can\'t see your S-Etukortti.</string>
+    <string name="msg_s_bonus_read">S-Etukortti read</string>
     <string name="action_read_card">Read from my S-Etukortti (NFC)</string>
     <string name="action_read_card_plussa">Read from my Plussa card (NFC)</string>
     <string name="read_card_hint_plussa">Hold a contactless card that carries your K-Plussa, or a phone with the Plussa app open, against the back of this phone. Plain Plussa cards without a chip cannot be read.</string>
@@ -22,7 +17,7 @@
     <string name="msg_k_card_read">K-Plussa read and saved</string>
     <string name="msg_k_card_read_failed">No K-Plussa number found on that card – type the number or scan the barcode instead</string>
     <string name="action_read_card_cancel">Stop reading</string>
-    <string name="read_card_hint">Recommended: hold your plastic S-Etukortti against the back of the phone once. Etuilija then answers the checkout terminal exactly like your card.</string>
+    <string name="read_card_hint">Optional: hold your plastic S-Etukortti against the back of the phone once. Etuilija then answers the checkout terminal exactly like your card.</string>
     <string name="read_card_waiting">Hold your S-Etukortti flat against the back of the phone and keep it still…</string>
     <string name="read_card_done">Your card has been read. Etuilija answers the terminal exactly like it.</string>
     <string name="msg_s_card_read">S-Etukortti read and saved</string>
@@ -38,7 +33,7 @@
 
     <!-- Card Brand Details -->
     <string name="s_bonus_title" translatable="false">S-Etukortti</string>
-    <string name="s_bonus_subtitle">Prisma, S-market, Alepa (NFC, app open)</string>
+    <string name="s_bonus_subtitle">Prisma, S-market, Alepa (NFC)</string>
     <string name="s_bonus_placeholder" translatable="false">6004 07xx xxxx xxxx x</string>
 
     <string name="k_plussa_title" translatable="false">K-Plussa</string>
