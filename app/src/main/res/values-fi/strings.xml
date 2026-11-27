@@ -15,6 +15,11 @@
     <string name="s_bonus_blocked_title">S-Etukortti tarvitsee asetuksen</string>
     <string name="s_bonus_blocked_desc">Salli puhelimen lähimaksuasetuksista, että avoinna oleva sovellus saa ohittaa oletusmaksusovelluksen. Muuten maksupääte ei näe S-Etukorttiasi.</string>
     <string name="action_read_card">Lue S-Etukortistani (NFC)</string>
+    <string name="action_read_card_plussa">Lue Plussa-kortistani (NFC)</string>
+    <string name="read_card_hint_plussa">Pidä lähimaksukorttia, jossa on K-Plussa, tai puhelinta, jossa Plussa-sovellus on auki, tämän puhelimen takana. Sirutonta Plussa-korttia ei voi lukea.</string>
+    <string name="read_card_waiting_plussa">Pidä korttia puhelimen takana paikallaan…</string>
+    <string name="msg_k_card_read">K-Plussa luettu ja tallennettu</string>
+    <string name="msg_k_card_read_failed">Kortilta ei löytynyt K-Plussa-numeroa – kirjoita numero tai lue viivakoodi</string>
     <string name="action_read_card_cancel">Lopeta lukeminen</string>
     <string name="read_card_hint">Suositus: pidä muovista S-Etukorttiasi kerran puhelimen takana. Sen jälkeen Etuilija vastaa maksupäätteelle täsmälleen kuten korttisi.</string>
     <string name="read_card_waiting">Pidä S-Etukorttia puhelimen takana paikallaan…</string>

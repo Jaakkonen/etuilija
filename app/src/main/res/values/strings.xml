@@ -16,6 +16,11 @@
     <string name="s_bonus_blocked_title">S-Etukortti needs a setting</string>
     <string name="s_bonus_blocked_desc">In the phone\'s contactless payment settings, allow an open app to be used instead of the default payment app. Otherwise the checkout terminal can\'t see your S-Etukortti.</string>
     <string name="action_read_card">Read from my S-Etukortti (NFC)</string>
+    <string name="action_read_card_plussa">Read from my Plussa card (NFC)</string>
+    <string name="read_card_hint_plussa">Hold a contactless card that carries your K-Plussa, or a phone with the Plussa app open, against the back of this phone. Plain Plussa cards without a chip cannot be read.</string>
+    <string name="read_card_waiting_plussa">Hold the card flat against the back of the phone and keep it still…</string>
+    <string name="msg_k_card_read">K-Plussa read and saved</string>
+    <string name="msg_k_card_read_failed">No K-Plussa number found on that card – type the number or scan the barcode instead</string>
     <string name="action_read_card_cancel">Stop reading</string>
     <string name="read_card_hint">Recommended: hold your plastic S-Etukortti against the back of the phone once. Etuilija then answers the checkout terminal exactly like your card.</string>
     <string name="read_card_waiting">Hold your S-Etukortti flat against the back of the phone and keep it still…</string>

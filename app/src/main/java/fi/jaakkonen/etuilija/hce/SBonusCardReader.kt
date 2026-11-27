@@ -58,7 +58,7 @@ object SBonusCardReader {
         }.toMap()
 
     /** Sends a case 4 command; returns the reply only if it ends in 9000. Retries on 6Cxx / 61xx. */
-    private fun send(transceive: (ByteArray) -> ByteArray, commandHex: String): ByteArray? {
+    internal fun send(transceive: (ByteArray) -> ByteArray, commandHex: String): ByteArray? {
         var reply = transceive((commandHex + "00").hexToBytes())
         if (reply.size == 2 && reply[0] == 0x6C.toByte()) {
             reply = transceive((commandHex + "%02X".format(reply[1])).hexToBytes())

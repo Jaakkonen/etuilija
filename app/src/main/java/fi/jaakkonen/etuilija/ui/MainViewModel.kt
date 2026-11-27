@@ -53,6 +53,8 @@ data class WalletUiState(
     val sBonusTapBlocked: Boolean = false,
     /** Waiting for the user to hold their physical S-Etukortti against the phone. */
     val sBonusCardReadRequested: Boolean = false,
+    /** Waiting for the user to hold a card carrying their K-Plussa number against the phone. */
+    val plussaCardReadRequested: Boolean = false,
     /** The emulation replays replies read from the user's own card. */
     val hasSBonusCapture: Boolean = false,
 ) {
@@ -67,6 +69,13 @@ data class WalletUiState(
      */
     val answersPaymentDirectory: Boolean
         get() = sBonusTapArmed && card(CardProvider.S_BONUS).isConfigured
+    /** Which card the phone should be reading right now, if any. */
+    val cardReadRequest: CardProvider?
+        get() = when {
+            sBonusCardReadRequested -> CardProvider.S_BONUS
+            plussaCardReadRequested -> CardProvider.K_PLUSSA
+            else -> null
+        }
     val hasNfcCard: Boolean get() = cards.any { it.provider.usesNfc && it.isConfigured }
 }
 
@@ -98,7 +107,7 @@ class MainViewModel(
     }
 
     fun cancelEditing(provider: CardProvider) {
-        if (provider == CardProvider.S_BONUS) cancelSBonusCardRead()
+        cancelCardRead(provider)
         updateCard(provider) { it.copy(draft = null) }
     }
 
@@ -129,6 +138,33 @@ class MainViewModel(
         }
     }
 
+    // --- Reading the K-Plussa number from a card -----------------------------------------------
+
+    fun requestPlussaCardRead() = _state.update { it.copy(plussaCardReadRequested = true) }
+
+    fun cancelPlussaCardRead() = _state.update { it.copy(plussaCardReadRequested = false) }
+
+    /** Called with the number [fi.jaakkonen.etuilija.hce.PlussaCardReader] found, or null. */
+    fun onPlussaCardRead(number: String?) {
+        if (!_state.value.plussaCardReadRequested) return
+        if (number == null || !CardProvider.validate(CardProvider.K_PLUSSA, number)) {
+            showMessage(R.string.msg_k_card_read_failed, kind = MessageKind.ERROR)
+            return
+        }
+        repository.saveCardNumber(CardProvider.K_PLUSSA, number)
+        _state.update { it.copy(plussaCardReadRequested = false) }
+        updateCard(CardProvider.K_PLUSSA) { it.copy(savedNumber = number, draft = null) }
+        showMessage(R.string.msg_k_card_read, kind = MessageKind.SUCCESS)
+    }
+
+    private fun cancelCardRead(provider: CardProvider) {
+        when (provider) {
+            CardProvider.S_BONUS -> cancelSBonusCardRead()
+            CardProvider.K_PLUSSA -> cancelPlussaCardRead()
+            else -> Unit
+        }
+    }
+
     fun save(provider: CardProvider) {
         val card = _state.value.card(provider)
         val draft = card.draft ?: return
@@ -137,8 +173,8 @@ class MainViewModel(
             return
         }
         repository.saveCardNumber(provider, draft)
+        cancelCardRead(provider)
         if (provider == CardProvider.S_BONUS) {
-            cancelSBonusCardRead()
             // A capture replays the number of the card it was read from; a different number
             // typed by hand must not be silently overridden by it.
             val captured = SBonusCardReader.cardNumber(repository.getSBonusCapture())

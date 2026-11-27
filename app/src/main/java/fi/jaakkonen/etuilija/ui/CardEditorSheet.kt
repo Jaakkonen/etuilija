@@ -151,6 +151,7 @@ fun CardEditorSheet(state: CardUiState, actions: EditorActions, snackbarHostStat
             }
 
             actions.onReadCard?.let { readCard ->
+                val plussa = state.provider == CardProvider.K_PLUSSA
                 Spacer(Modifier.height(12.dp))
                 OutlinedButton(
                     onClick = if (actions.isReadingCard) actions.onCancelReadCard else readCard,
@@ -165,7 +166,11 @@ fun CardEditorSheet(state: CardUiState, actions: EditorActions, snackbarHostStat
                     Spacer(Modifier.width(8.dp))
                     Text(
                         stringResource(
-                            if (actions.isReadingCard) R.string.action_read_card_cancel else R.string.action_read_card
+                            when {
+                                actions.isReadingCard -> R.string.action_read_card_cancel
+                                plussa -> R.string.action_read_card_plussa
+                                else -> R.string.action_read_card
+                            }
                         ),
                         maxLines = 1,
                     )
@@ -174,6 +179,8 @@ fun CardEditorSheet(state: CardUiState, actions: EditorActions, snackbarHostStat
                 Text(
                     stringResource(
                         when {
+                            plussa && actions.isReadingCard -> R.string.read_card_waiting_plussa
+                            plussa -> R.string.read_card_hint_plussa
                             actions.isReadingCard -> R.string.read_card_waiting
                             actions.hasCardCapture -> R.string.read_card_done
                             else -> R.string.read_card_hint

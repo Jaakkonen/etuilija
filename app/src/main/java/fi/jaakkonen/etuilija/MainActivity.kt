@@ -23,6 +23,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fi.jaakkonen.etuilija.data.LoyaltyCardRepository
 import fi.jaakkonen.etuilija.hce.HceEvents
+import fi.jaakkonen.etuilija.hce.PlussaCardReader
+import fi.jaakkonen.etuilija.model.CardProvider
 import fi.jaakkonen.etuilija.hce.SBonusCardReader
 import fi.jaakkonen.etuilija.hce.SBonusTapHceService
 import fi.jaakkonen.etuilija.hce.UnifiedLoyaltyHceService
@@ -70,8 +72,8 @@ class MainActivity : ComponentActivity() {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 launch { HceEvents.sBonusRead.collect { viewModel.onSBonusRead() } }
                 launch {
-                    viewModel.state.map { it.sBonusCardReadRequested }.distinctUntilChanged()
-                        .collect(::setCardReaderEnabled)
+                    viewModel.state.map { it.cardReadRequest }.distinctUntilChanged()
+                        .collect(::setCardReader)
                 }
                 viewModel.state.map { it.answersPaymentDirectory }.distinctUntilChanged()
                     .collect(::applyPreferredService)
@@ -131,9 +133,9 @@ class MainActivity : ComponentActivity() {
      * Reader mode for reading the user's physical S-Etukortti. While it is on, the phone acts as
      * a reader instead of a card, so it is only enabled for the duration of the request.
      */
-    private fun setCardReaderEnabled(enabled: Boolean) {
+    private fun setCardReader(provider: CardProvider?) {
         val adapter = NfcAdapter.getDefaultAdapter(this) ?: return
-        if (!enabled) {
+        if (provider == null) {
             runCatching { adapter.disableReaderMode(this) }
             return
         }
@@ -141,14 +143,20 @@ class MainActivity : ComponentActivity() {
             NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK
         runCatching {
             adapter.enableReaderMode(this, { tag ->
-                val capture = runCatching {
+                fun <T> withCard(read: ((ByteArray) -> ByteArray) -> T?): T? = runCatching {
                     IsoDep.get(tag)?.use { card ->
                         card.connect()
                         card.timeout = 3000
-                        SBonusCardReader.read(card::transceive)
+                        read(card::transceive)
                     }
                 }.getOrNull()
-                runOnUiThread { viewModel.onSBonusCardRead(capture) }
+                if (provider == CardProvider.K_PLUSSA) {
+                    val number = withCard(PlussaCardReader::read)
+                    runOnUiThread { viewModel.onPlussaCardRead(number) }
+                } else {
+                    val capture = withCard(SBonusCardReader::read)
+                    runOnUiThread { viewModel.onSBonusCardRead(capture) }
+                }
             }, flags, null)
         }
     }

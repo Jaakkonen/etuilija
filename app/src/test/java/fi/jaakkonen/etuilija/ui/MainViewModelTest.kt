@@ -275,4 +275,41 @@ class MainViewModelTest {
         assertFalse(vm.s.hasSBonusCapture)
         assertTrue(repository.getSBonusCapture().isEmpty())
     }
+
+    @Test
+    fun readingAPlussaCardSavesItsNumber() {
+        val vm = viewModel()
+        vm.startEditing(CardProvider.K_PLUSSA)
+        vm.requestPlussaCardRead()
+        assertEquals(CardProvider.K_PLUSSA, vm.s.cardReadRequest)
+
+        vm.onPlussaCardRead("7032401234567890")
+        assertNull(vm.s.cardReadRequest)
+        assertEquals("7032401234567890", vm.s.card(CardProvider.K_PLUSSA).savedNumber)
+        assertEquals("7032401234567890", repository.getCardNumber(CardProvider.K_PLUSSA))
+        assertEquals(R.string.msg_k_card_read, vm.s.message?.text)
+    }
+
+    @Test
+    fun cardWithoutAPlussaNumberKeepsWaitingAndSavesNothing() {
+        val vm = viewModel()
+        vm.requestPlussaCardRead()
+        vm.onPlussaCardRead(null)
+        vm.onPlussaCardRead("1234")
+        assertTrue(vm.s.plussaCardReadRequested)
+        assertEquals("", repository.getCardNumber(CardProvider.K_PLUSSA))
+        assertEquals(R.string.msg_k_card_read_failed, vm.s.message?.text)
+    }
+
+    @Test
+    fun plussaTapWithoutARequestIsIgnoredAndCancelStopsReading() {
+        val vm = viewModel()
+        vm.onPlussaCardRead("7032401234567890")
+        assertEquals("", repository.getCardNumber(CardProvider.K_PLUSSA))
+
+        vm.startEditing(CardProvider.K_PLUSSA)
+        vm.requestPlussaCardRead()
+        vm.cancelEditing(CardProvider.K_PLUSSA)
+        assertNull(vm.s.cardReadRequest)
+    }
 }
