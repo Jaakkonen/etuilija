@@ -83,4 +83,12 @@
     <string name="msg_ocr_review">Numero luettu kuvasta – tarkista se ja tallenna</string>
     <string name="msg_no_number">Kuvasta ei löytynyt viivakoodia eikä korttinumeroa</string>
     <string name="msg_ocr_downloading">Tekstintunnistusta ladataan vielä Google Play -palveluiden kautta – yritä hetken päästä uudelleen</string>
+
+    <!-- Tietoja -->
+    <string name="action_menu">Lisää vaihtoehtoja</string>
+    <string name="action_about">Tietoja</string>
+    <string name="action_close">Sulje</string>
+    <string name="action_back">Takaisin</string>
+    <string name="about_version">Versio %1$s</string>
+    <string name="about_licenses">Avoimen lähdekoodin lisenssit</string>
 </resources>
