@@ -33,6 +33,28 @@ class ApduCommandProcessorTest {
     }
 
     @Test
+    fun cardReadNamesTheCardWhoseNumberWasSent() {
+        assertNull(processor.cardRead)
+        send("00A4040007A000000379000000")
+        assertNull(processor.cardRead)
+        send("00B2010C00")
+        assertEquals(CardProvider.S_BONUS, processor.cardRead)
+        processor.reset()
+        assertNull(processor.cardRead)
+        send("00A404000E315041592E5359532E444446303100")
+        assertEquals(CardProvider.K_PLUSSA, processor.cardRead)
+    }
+
+    @Test
+    fun cardReadStaysEmptyWhenNoNumberIsSaved() {
+        cards.clear()
+        send("00A404000E315041592E5359532E444446303100")
+        send("00A4040007A000000379000000")
+        send("00B2010C00")
+        assertNull(processor.cardRead)
+    }
+
+    @Test
     fun pseSelectReturnsPlussaNumberLikeTheOfficialApp() {
         cards[CardProvider.K_PLUSSA] = "7032401234567890"
         val expected = "6F37840E315041592E5359532E4444463031A5258801015F2D0266699F110101" +

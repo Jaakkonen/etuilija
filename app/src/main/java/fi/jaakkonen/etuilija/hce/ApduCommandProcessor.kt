@@ -20,9 +20,12 @@ class ApduCommandProcessor(
     var selectedApp: CardProvider? = null
         private set
 
-    /** True once the S-Bonus card number record has been handed to the terminal in this session. */
-    var sBonusRead: Boolean = false
+    /** The card whose number has been handed to the terminal in this session, if any. */
+    var cardRead: CardProvider? = null
         private set
+
+    /** True once the S-Bonus card number record has been handed to the terminal in this session. */
+    val sBonusRead: Boolean get() = cardRead == CardProvider.S_BONUS
 
     /** The payment directory (PSE) was selected last, so SFI 1 is the directory file. */
     private var directorySelected = false
@@ -59,7 +62,7 @@ class ApduCommandProcessor(
     fun reset() {
         selectedApp = null
         directorySelected = false
-        sBonusRead = false
+        cardRead = null
     }
 
     private fun selectAid(aid: String): ByteArray {
@@ -90,6 +93,7 @@ class ApduCommandProcessor(
         aid.startsWith(ApduProtocol.AID_PSE, ignoreCase = true) ->
             cardNumberFor(CardProvider.K_PLUSSA).ifEmpty { null }
                 ?.let(ApduProtocol::buildPlussaPseResponse)
+                ?.also { cardRead = CardProvider.K_PLUSSA }
                 ?: if (cardNumberFor(CardProvider.S_BONUS).isEmpty()) ApduProtocol.SW_APP_NOT_FOUND
                 else ApduProtocol.hexToBytes(ApduProtocol.S_BONUS_PSE_FCI_RESPONSE_HEX)
         else -> ApduProtocol.SW_APP_NOT_FOUND
@@ -101,7 +105,7 @@ class ApduCommandProcessor(
             return readReconstructedRecord(record, sfi)
         }
         val reply = capture[SBonusCardReader.recordKey(sfi, record)] ?: return ApduProtocol.SW_RECORD_NOT_FOUND
-        sBonusRead = true
+        cardRead = CardProvider.S_BONUS
         return ApduProtocol.hexToBytes(reply)
     }
 
@@ -117,6 +121,7 @@ class ApduCommandProcessor(
         selectedApp == CardProvider.K_PLUSSA ->
             cardNumberFor(CardProvider.K_PLUSSA).ifEmpty { null }
                 ?.let(ApduProtocol::buildRawPlussaResponse)
+                ?.also { cardRead = CardProvider.K_PLUSSA }
                 ?: ApduProtocol.SW_RECORD_NOT_FOUND
         else -> readSBonusRecord(record, sfi)
     }
@@ -129,7 +134,7 @@ class ApduCommandProcessor(
         val number = cardNumberFor(CardProvider.S_BONUS)
         if (record != 1 || number.isEmpty()) return ApduProtocol.SW_RECORD_NOT_FOUND
         return when (sfi) {
-            1 -> ApduProtocol.buildSBonusCardRecord(number).also { sBonusRead = true }
+            1 -> ApduProtocol.buildSBonusCardRecord(number).also { cardRead = CardProvider.S_BONUS }
             2 -> ApduProtocol.hexToBytes(ApduProtocol.S_BONUS_VALIDITY_RECORD_HEX)
             3 -> ApduProtocol.hexToBytes(ApduProtocol.S_BONUS_SFI3_RECORD_HEX)
             else -> ApduProtocol.SW_RECORD_NOT_FOUND

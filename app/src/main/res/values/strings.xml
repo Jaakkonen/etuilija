@@ -10,6 +10,7 @@
     <string name="hce_active_title">NFC cards active</string>
     <string name="hce_active_desc">Hold your phone to the card reader at checkout with the screen on. No need to open the app; Google Wallet stays your payment card.</string>
     <string name="msg_s_bonus_read">S-Etukortti read</string>
+    <string name="msg_k_plussa_read">K-Plussa read</string>
     <string name="action_read_card">Read from my S-Etukortti (NFC)</string>
     <string name="action_read_card_plussa">Read from my Plussa card (NFC)</string>
     <string name="read_card_hint_plussa">Hold a contactless card that carries your K-Plussa, or a phone with the Plussa app open, against the back of this phone. Plain Plussa cards without a chip cannot be read.</string>

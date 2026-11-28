@@ -68,7 +68,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handleIntent(intent)
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                launch { HceEvents.sBonusRead.collect { viewModel.onSBonusRead() } }
+                launch { HceEvents.cardRead.collect(viewModel::onCardRead) }
                 viewModel.state.map { it.cardReadRequest }.distinctUntilChanged()
                     .collect(::setCardReader)
             }

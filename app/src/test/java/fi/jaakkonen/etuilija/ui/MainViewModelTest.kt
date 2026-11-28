@@ -197,7 +197,7 @@ class MainViewModelTest {
     @Test
     fun terminalReadingTheSEtukorttiIsConfirmed() {
         val vm = viewModel()
-        vm.onSBonusRead()
+        vm.onCardRead(CardProvider.S_BONUS)
         assertEquals(R.string.msg_s_bonus_read, vm.s.message?.text)
     }
 

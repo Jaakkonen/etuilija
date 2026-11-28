@@ -9,6 +9,7 @@
     <string name="hce_active_title">NFC-kortit käytössä</string>
     <string name="hce_active_desc">Näytä puhelinta kassan kortinlukijalle näytön ollessa päällä. Sovellusta ei tarvitse avata, ja Google Wallet pysyy maksukorttinasi.</string>
     <string name="msg_s_bonus_read">S-Etukortti luettu</string>
+    <string name="msg_k_plussa_read">K-Plussa luettu</string>
     <string name="action_read_card">Lue S-Etukortistani (NFC)</string>
     <string name="action_read_card_plussa">Lue Plussa-kortistani (NFC)</string>
     <string name="read_card_hint_plussa">Pidä lähimaksukorttia, jossa on K-Plussa, tai puhelinta, jossa Plussa-sovellus on auki, tämän puhelimen takana. Sirutonta Plussa-korttia ei voi lukea.</string>

@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fi.jaakkonen.etuilija.R
 import fi.jaakkonen.etuilija.data.LoyaltyCardRepository
+import fi.jaakkonen.etuilija.hce.CardReadFeedback
 import fi.jaakkonen.etuilija.hce.SBonusCardReader
 import fi.jaakkonen.etuilija.model.CardOrder
 import fi.jaakkonen.etuilija.model.CardProvider
@@ -286,8 +287,10 @@ class MainViewModel(
 
     // --- Misc ----------------------------------------------------------------------------
 
-    /** A terminal read the S-Etukortti while the app was on screen. */
-    fun onSBonusRead() = showMessage(R.string.msg_s_bonus_read, kind = MessageKind.SUCCESS)
+    /** A terminal read a card while the app was on screen. */
+    fun onCardRead(provider: CardProvider) {
+        CardReadFeedback.messageFor(provider)?.let { showMessage(it, kind = MessageKind.SUCCESS) }
+    }
 
     private fun clearSBonusCapture() {
         repository.saveSBonusCapture(emptyMap())

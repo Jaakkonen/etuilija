@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.NFC" />
+    <!-- A short buzz when a checkout terminal has read a card. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- ML Kit's telemetry library asks for network access; the app works fully offline, so strip it.
          Text recognition runs on the device and the model is fetched by Play services, not by us.
          ACCESS_NETWORK_STATE stays: the telemetry scheduler's network-constrained jobs throw a
