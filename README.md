@@ -8,6 +8,8 @@ Finnish loyalty cards on Android, without the chain apps.
 
 Add a number by typing it, scanning the card's barcode, or picking a screenshot of the chain app. Screenshots that show the number only as text are read with on-device text recognition when Google Play services is available. The app has no internet permission.
 
+Touch and hold a card, then drag it to reorder the wallet. Move up and Move down are also available in each card’s menu.
+
 <p align="center">
   <img src="docs/screenshots/wallet.png" width="30%" alt="Wallet">&nbsp;
   <img src="docs/screenshots/edit.png" width="30%" alt="Editing a card">&nbsp;

@@ -12,18 +12,22 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.jaakkonen.etuilija.R
@@ -109,15 +113,75 @@ fun WalletScreen(viewModel: MainViewModel) {
         },
     ) { innerPadding ->
         val layoutDirection = LocalLayoutDirection.current
+        val density = LocalDensity.current
+        val list = rememberLazyListState()
+        val cards = state.configuredCards
+        val order = cards.map { it.provider }
+        var drag by remember { mutableStateOf<CardDrag?>(null) }
+        var settling by remember { mutableStateOf<CardDrag?>(null) }
+        val activeDrag = drag?.takeIf { it.originalOrder == order }
+        val displayedCards = activeDrag?.order?.map { state.card(it) } ?: cards
+
+        LaunchedEffect(settling) {
+            val released = settling ?: return@LaunchedEffect
+            released.settle.animateTo(1f)
+            settling = null
+        }
+        LaunchedEffect(activeDrag, innerPadding, density) {
+            val moving = activeDrag ?: return@LaunchedEffect
+            val topInset = with(density) { innerPadding.calculateTopPadding().toPx() }
+            val bottomInset = with(density) { innerPadding.calculateBottomPadding().toPx() }
+            val edgeSize = with(density) { 56.dp.toPx() }
+            val speed = with(density) { 620.dp.toPx() }
+            var previousFrame = withFrameNanos { it }
+            while (true) {
+                val frame = withFrameNanos { it }
+                val seconds = ((frame - previousFrame) / 1e9f).coerceAtMost(0.05f)
+                previousFrame = frame
+                val bottom = list.layoutInfo.viewportSize.height - bottomInset
+                val edge = edgeSize.coerceAtMost((bottom - topInset) / 2)
+                if (edge <= 0f) continue
+                val fraction = when {
+                    moving.fingerY < topInset + edge -> (moving.fingerY - topInset - edge) / edge
+                    moving.fingerY > bottom - edge -> (moving.fingerY - bottom + edge) / edge
+                    else -> 0f
+                }.coerceIn(-1f, 1f)
+                if (fraction != 0f) list.dispatchRawDelta(fraction * speed * seconds)
+                moving.updateOrder(list, haptics::tick)
+            }
+        }
+
+        val cardPadding = PaddingValues(
+            start = innerPadding.calculateStartPadding(layoutDirection) + 16.dp,
+            end = innerPadding.calculateEndPadding(layoutDirection) + 16.dp,
+            top = innerPadding.calculateTopPadding() + 8.dp,
+            bottom = innerPadding.calculateBottomPadding() + 24.dp,
+        )
         LazyColumn(
-            contentPadding = PaddingValues(
-                start = innerPadding.calculateStartPadding(layoutDirection) + 16.dp,
-                end = innerPadding.calculateEndPadding(layoutDirection) + 16.dp,
-                top = innerPadding.calculateTopPadding() + 8.dp,
-                bottom = innerPadding.calculateBottomPadding() + 24.dp,
-            ),
+            state = list,
+            contentPadding = cardPadding,
             verticalArrangement = Arrangement.spacedBy(20.dp),
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().reorderCards(
+                list = list,
+                order = order,
+                padding = cardPadding,
+                layoutDirection = layoutDirection,
+                onStart = {
+                    settling = null
+                    drag = it
+                    haptics.pickUp()
+                },
+                onMove = haptics::tick,
+                onFinish = { released, dropped ->
+                    drag = null
+                    settling = released
+                    if (dropped && viewModel.state.value.configuredCards.map { it.provider } == released.originalOrder) {
+                        val offset = released.order.indexOf(released.provider) -
+                            released.originalOrder.indexOf(released.provider)
+                        viewModel.move(released.provider, offset)
+                    }
+                },
+            ),
         ) {
             item(key = "nfc_status") {
                 NfcStatusCard(
@@ -127,19 +191,26 @@ fun WalletScreen(viewModel: MainViewModel) {
                     modifier = Modifier.animateItem(),
                 )
             }
-            val cards = state.configuredCards
-            itemsIndexed(cards, key = { _, card -> card.provider.name }) { index, card ->
+            itemsIndexed(displayedCards, key = { _, card -> card.provider.name }) { index, card ->
                 val provider = card.provider
+                val moving = (activeDrag ?: settling)?.takeIf { it.provider == provider }
                 LoyaltyCard(
                     state = card,
                     actions = CardActions(
                         onStartEdit = { viewModel.startEditing(provider) },
                         onDelete = { viewModel.delete(provider) },
                         onMoveUp = if (index > 0) { { haptics.tick(); viewModel.move(provider, -1) } } else null,
-                        onMoveDown = if (index < cards.lastIndex) { { haptics.tick(); viewModel.move(provider, 1) } } else null,
+                        onMoveDown = if (index < displayedCards.lastIndex) { { haptics.tick(); viewModel.move(provider, 1) } } else null,
                         onShowQr = if (provider == CardProvider.LIDL_PLUS) { { viewModel.requestLidlQr() } } else null,
                     ),
-                    modifier = Modifier.animateItem(),
+                    modifier = if (moving == null) Modifier.animateItem() else Modifier
+                        .zIndex(1f)
+                        .graphicsLayer {
+                            translationY = moving.translation(list)
+                            val lift = 1f - moving.settle.value
+                            scaleX = 1f + 0.025f * lift
+                            scaleY = scaleX
+                        },
                 )
             }
             if (state.unconfiguredCards.isNotEmpty()) {

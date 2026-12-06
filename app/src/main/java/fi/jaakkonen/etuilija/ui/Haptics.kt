@@ -12,6 +12,7 @@ class Haptics(private val view: View) {
     fun confirm() = perform(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY)
     fun reject() = perform(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS)
     fun tick() = perform(HapticFeedbackConstants.CLOCK_TICK)
+    fun pickUp() = perform(HapticFeedbackConstants.LONG_PRESS)
     fun click() = perform(HapticFeedbackConstants.VIRTUAL_KEY)
 
     private fun perform(constant: Int) {
