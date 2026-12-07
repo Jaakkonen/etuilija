@@ -1,1 +1,20 @@
 /ignored/
+
+# Gradle / Kotlin build output and caches
+.gradle/
+.kotlin/
+build/
+local.properties
+
+# jqwik property-test database
+.jqwik-database
+
+# Release signing key and passwords (never commit)
+signing/
+*.jks
+*.keystore
+keystore.properties
+
+# IDE
+.idea/
+*.iml
