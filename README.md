@@ -40,6 +40,8 @@ Packages under `app/src/main/java/fi/jaakkonen/etuilija/`, lower layers first. A
 
 `MainActivity`, `hce.UnifiedLoyaltyHceService` and `tile.LidlQrTileService` are registered with the system by class name, so they keep their names and packages.
 
+Texts are in English (`res/values`) and Finnish (`res/values-fi`). `TranslationsTest` fails if a text lacks a translation or its placeholders differ. To add a language, add its `values-xx` folder, `res/xml/locales_config.xml` and `resourceConfigurations` in `app/build.gradle.kts`.
+
 The HCE tests in `app/src/test/.../hce` replay recorded terminal sessions byte for byte. Run them after any change to emulated bytes.
 
 Release builds are signed with the key in `signing/keystore.properties` (git-ignored) or the `ETUILIJA_KEYSTORE*` environment variables, and fall back to the debug key otherwise.

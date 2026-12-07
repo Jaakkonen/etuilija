@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name" translatable="false">Etuilija</string>
-    <string name="hce_service_desc">Etuilija Loyalty Service (S-Bonus &amp; K-Plussa)</string>
+    <string name="hce_service_desc">Etuilija loyalty cards (S-Etukortti &amp; K-Plussa)</string>
     <string name="aid_group_desc">Etuilija Loyalty Cards</string>
     <string name="tile_lidl_qr">Lidl Plus QR</string>
     <string name="tile_show_qr">Show QR</string>
@@ -66,9 +66,16 @@
 
     <!-- Validation -->
     <string name="validation_valid">Valid card number</string>
-    <string name="validation_digits_range">%1$d digits – %2$d–%3$d expected</string>
+    <!-- Quantity is the number of digits typed. -->
+    <plurals name="validation_digits_range">
+        <item quantity="one">%1$d digit – %2$d–%3$d expected</item>
+        <item quantity="other">%1$d digits – %2$d–%3$d expected</item>
+    </plurals>
     <string name="validation_digits_exact">%1$d / %2$d digits</string>
-    <string name="validation_too_long">Too long – at most %1$d digits</string>
+    <plurals name="validation_too_long">
+        <item quantity="one">Too long – at most %1$d digit</item>
+        <item quantity="other">Too long – at most %1$d digits</item>
+    </plurals>
     <string name="validation_bad_prefix">Should start with %1$s</string>
 
     <!-- Dialog -->

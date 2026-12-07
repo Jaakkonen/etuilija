@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -219,9 +220,9 @@ private fun validationMessage(provider: CardProvider, validation: CardValidation
     return when (validation) {
         CardValidation.VALID -> stringResource(R.string.validation_valid)
         CardValidation.INVALID_PREFIX -> stringResource(R.string.validation_bad_prefix, provider.acceptedPrefixes.joinToString(" / "))
-        CardValidation.TOO_LONG -> stringResource(R.string.validation_too_long, range.last)
+        CardValidation.TOO_LONG -> pluralStringResource(R.plurals.validation_too_long, range.last, range.last)
         CardValidation.TOO_SHORT, CardValidation.EMPTY ->
             if (range.first == range.last) stringResource(R.string.validation_digits_exact, draft.length, range.last)
-            else stringResource(R.string.validation_digits_range, draft.length, range.first, range.last)
+            else pluralStringResource(R.plurals.validation_digits_range, draft.length, draft.length, range.first, range.last)
     }
 }

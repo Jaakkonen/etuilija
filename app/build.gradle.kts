@@ -32,6 +32,10 @@ android {
         versionName = "1.9.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Only the app's own languages: libraries must not mix a third language into the UI.
+        // Keep in sync with res/xml/locales_config.xml.
+        resourceConfigurations += listOf("en", "fi")
     }
 
     signingConfigs {
