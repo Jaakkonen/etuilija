@@ -4,7 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import fi.jaakkonen.etuilija.R
 import fi.jaakkonen.etuilija.card.CardNumbers
 import fi.jaakkonen.etuilija.card.CardProvider
-import fi.jaakkonen.etuilija.data.InMemoryStore
+import fi.jaakkonen.etuilija.data.InMemoryPrefs
 import fi.jaakkonen.etuilija.data.LoyaltyCardRepository
 import fi.jaakkonen.etuilija.nfc.PhysicalCard
 import fi.jaakkonen.etuilija.nfc.sbonus.SBonusCapture
@@ -13,7 +13,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class WalletViewModelTest {
-    private val store = InMemoryStore()
+    private val store = InMemoryPrefs()
     private val repository = LoyaltyCardRepository(store)
     private val savedState = SavedStateHandle()
 

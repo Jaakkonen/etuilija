@@ -7,7 +7,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class LoyaltyCardRepositoryTest {
-    private val store = InMemoryStore()
+    private val store = InMemoryPrefs()
     private val repository = LoyaltyCardRepository(store)
 
     @Test

@@ -7,6 +7,7 @@ import fi.jaakkonen.etuilija.nfc.apdu.StatusWord
 import fi.jaakkonen.etuilija.nfc.apdu.hexToBytes
 import fi.jaakkonen.etuilija.nfc.apdu.toHex
 import fi.jaakkonen.etuilija.nfc.plussa.PlussaApplication
+import fi.jaakkonen.etuilija.nfc.sbonus.RecordAddress
 import fi.jaakkonen.etuilija.nfc.sbonus.SBonusApplication
 import fi.jaakkonen.etuilija.nfc.sbonus.SBonusCapture
 
@@ -52,7 +53,7 @@ class LoyaltyCardEmulator(
             // The bonus application's FCI asks for the terminal country code (PDOL), so a terminal
             // may follow with GET PROCESSING OPTIONS to learn where the records are.
             command.isGetProcessingOptions() ->
-                if (selection == Selection.S_BONUS) sBonus().processingOptions() else StatusWord.SUCCESS
+                if (selection == Selection.S_BONUS) sBonusProcessingOptions() else StatusWord.SUCCESS
             command.isGetChallenge() -> DUMMY_CHALLENGE + StatusWord.SUCCESS
             else -> StatusWord.SUCCESS
         }
@@ -71,11 +72,11 @@ class LoyaltyCardEmulator(
             aid.isEmpty() -> StatusWord.FILE_NOT_FOUND
             aid.startsWith(SBonusApplication.AID, ignoreCase = true) -> {
                 selection = Selection.S_BONUS
-                sBonus().select()
+                sBonusSelect()
             }
             aid.startsWith(PlussaApplication.AID_PREFIX, ignoreCase = true) -> {
                 selection = Selection.K_PLUSSA
-                plussa().select()
+                PlussaApplication.FCI.hexToBytes()
             }
             aid.startsWith(PaymentDirectory.PSE, ignoreCase = true) -> selectDirectory()
             else -> StatusWord.FILE_NOT_FOUND
@@ -98,29 +99,58 @@ class LoyaltyCardEmulator(
         return response
     }
 
-    private fun readRecord(sfi: Int, record: Int): ByteArray {
-        val reply = when (selection) {
-            Selection.DIRECTORY -> directoryRecord(sfi, record)
-            Selection.K_PLUSSA -> plussa().readRecord(sfi, record)
-            // Without a selected application, records come from the bonus application.
-            Selection.S_BONUS, Selection.NONE -> sBonus().readRecord(sfi, record)
-        }
-        reply.reveals?.let(::reveal)
-        return reply.bytes
+    private fun readRecord(sfi: Int, record: Int): ByteArray = when (selection) {
+        Selection.DIRECTORY -> directoryRecord(sfi, record)
+        Selection.K_PLUSSA -> plussaRecord()
+        // Without a selected application, records come from the bonus application.
+        Selection.S_BONUS, Selection.NONE -> sBonusRecord(sfi, record)
     }
 
     /** The directory file: one record naming the bonus application, as on a real S-Etukortti. */
-    private fun directoryRecord(sfi: Int, record: Int): Reply =
+    private fun directoryRecord(sfi: Int, record: Int): ByteArray =
         if (sfi == 1 && record == 1 && cardNumber(CardProvider.S_BONUS).isNotEmpty()) {
-            Reply(SBonusApplication.DIRECTORY_RECORD.hexToBytes())
+            SBonusApplication.DIRECTORY_RECORD.hexToBytes()
         } else {
-            Reply(StatusWord.RECORD_NOT_FOUND)
+            StatusWord.RECORD_NOT_FOUND
         }
 
-    private fun sBonus(): EmulatedApplication =
-        sBonusCapture()?.let(::SBonusReplay) ?: SBonusEmulation(cardNumber(CardProvider.S_BONUS))
+    /** Every record of the Plussa application is the number. */
+    private fun plussaRecord(): ByteArray {
+        val number = cardNumber(CardProvider.K_PLUSSA)
+        if (number.isEmpty()) return StatusWord.RECORD_NOT_FOUND
+        reveal(CardProvider.K_PLUSSA)
+        return PlussaApplication.record(number)
+    }
 
-    private fun plussa(): EmulatedApplication = PlussaEmulation(cardNumber(CardProvider.K_PLUSSA))
+    /**
+     * The bonus application: the user's own card replayed when it has been read, otherwise
+     * reconstructed from the number. An S-Group terminal reads SFI 1 from record 1 upwards until
+     * "record not found", then does the same for SFI 3, so records that do not exist must say so.
+     */
+    private fun sBonusRecord(sfi: Int, record: Int): ByteArray {
+        val capture = sBonusCapture()
+        if (capture != null) {
+            val response = capture.records[RecordAddress(sfi, record)] ?: return StatusWord.RECORD_NOT_FOUND
+            reveal(CardProvider.S_BONUS)
+            return response
+        }
+        val number = cardNumber(CardProvider.S_BONUS)
+        if (record != 1 || number.isEmpty()) return StatusWord.RECORD_NOT_FOUND
+        return when (sfi) {
+            1 -> SBonusApplication.cardNumberRecord(number).also { reveal(CardProvider.S_BONUS) }
+            2 -> SBonusApplication.VALIDITY_RECORD.hexToBytes()
+            3 -> SBonusApplication.SFI3_RECORD.hexToBytes()
+            else -> StatusWord.RECORD_NOT_FOUND
+        }
+    }
+
+    private fun sBonusSelect(): ByteArray = sBonusCapture()?.select ?: SBonusApplication.FCI.hexToBytes()
+
+    // A card that refused it is replayed refusing it too.
+    private fun sBonusProcessingOptions(): ByteArray {
+        val capture = sBonusCapture() ?: return SBonusApplication.PROCESSING_OPTIONS.hexToBytes()
+        return capture.processingOptions ?: StatusWord.FUNCTION_NOT_SUPPORTED
+    }
 
     private fun reveal(provider: CardProvider) {
         if (terminalRead == provider) return

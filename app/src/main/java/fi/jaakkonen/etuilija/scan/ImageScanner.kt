@@ -36,24 +36,16 @@ fun interface ImageScanner {
  */
 class ContentResolverImageScanner(
     private val resolver: ContentResolver,
-    private val textReader: BitmapTextReader? = null,
-    private val maxDimension: Int = 2048,
+    private val textReader: MlKitTextReader,
 ) : ImageScanner {
 
-    override fun prepare() {
-        textReader?.prepare()
-    }
+    override fun prepare() = textReader.prepare()
 
     override suspend fun read(uri: Uri): ScanResult = withContext(Dispatchers.Default) {
         try {
             val bitmap = decodeSampled(uri) ?: return@withContext ScanResult.ImageError
             try {
-                BarcodeDecoder.decode(bitmap)?.let { ScanResult.Decoded(it) }
-                    ?: when (val ocr = textReader?.read(bitmap)) {
-                        is OcrResult.Text -> ScanResult.TextRecognized(ocr.text)
-                        OcrResult.Downloading -> ScanResult.OcrDownloading
-                        OcrResult.Unavailable, null -> ScanResult.NoBarcode
-                    }
+                BarcodeDecoder.decode(bitmap)?.let { ScanResult.Decoded(it) } ?: textReader.read(bitmap)
             } finally {
                 bitmap.recycle()
             }
@@ -74,7 +66,7 @@ class ContentResolverImageScanner(
             return ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
                 decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
                 decoder.setTargetSampleSize(
-                    sampleSizeFor(info.size.width, info.size.height, maxDimension)
+                    sampleSizeFor(info.size.width, info.size.height, MAX_DIMENSION)
                 )
             }
         }
@@ -82,12 +74,14 @@ class ContentResolverImageScanner(
         resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: return null
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         val options = BitmapFactory.Options().apply {
-            inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight, maxDimension)
+            inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight, MAX_DIMENSION)
         }
         return resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
     }
 
     companion object {
+        private const val MAX_DIMENSION = 2048
+
         /**
          * Largest power-of-two sample size that keeps the longest image edge at or above
          * [maxDimension] / 2, i.e. the decoded image is at most ~[maxDimension] px on its long edge.

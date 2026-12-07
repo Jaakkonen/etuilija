@@ -64,7 +64,7 @@ fun LoyaltyCard(card: SavedCard, actions: CardActions, modifier: Modifier = Modi
         modifier
             .fillMaxWidth()
             .minAspectRatio(1.586f)
-            .shadow(10.dp, CardShape, ambientColor = branding.colors.gradientStart, spotColor = branding.colors.gradientStart)
+            .shadow(10.dp, CardShape, ambientColor = branding.gradient.first(), spotColor = branding.gradient.first())
             .clip(CardShape)
             .background(Brush.linearGradient(branding.gradient))
             .clickable(onClickLabel = primaryLabel, onClick = primaryAction)

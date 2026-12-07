@@ -18,27 +18,12 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-sealed interface OcrResult {
-    data class Text(val text: String) : OcrResult
-    /** The model is not on the device yet; a download has been requested. */
-    data object Downloading : OcrResult
-    /** No OCR on this device (no Play services) or recognition failed. */
-    data object Unavailable : OcrResult
-}
-
-fun interface BitmapTextReader {
-    suspend fun read(bitmap: Bitmap): OcrResult
-
-    /** Starts any slow setup (e.g. a model download) ahead of [read]. */
-    fun prepare() {}
-}
-
 /**
  * OCR through ML Kit's Play-services ("unbundled") text recognizer. Recognition runs on the
  * device; the model is downloaded once by Play services. On devices without Play services every
- * call reports [OcrResult.Unavailable] and nothing from ML Kit is initialised.
+ * call reports [ScanResult.NoBarcode] and nothing from ML Kit is initialised.
  */
-class MlKitTextReader(context: Context) : BitmapTextReader {
+class MlKitTextReader(context: Context) {
     private val appContext = context.applicationContext
 
     private val hasPlayServices: Boolean by lazy {
@@ -51,31 +36,32 @@ class MlKitTextReader(context: Context) : BitmapTextReader {
         TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
     }
 
-    override fun prepare() {
+    /** Starts the model download ahead of [read]; a no-op when it is installed. */
+    fun prepare() {
         if (!hasPlayServices) return
         runCatching {
             val request = ModuleInstallRequest.newBuilder().addApi(recognizer).build()
-            // A no-op when the model is already installed.
             ModuleInstall.getClient(appContext).installModules(request)
         }
     }
 
-    override suspend fun read(bitmap: Bitmap): OcrResult {
-        if (!hasPlayServices) return OcrResult.Unavailable
+    /** The text in [bitmap], or why there is none. */
+    suspend fun read(bitmap: Bitmap): ScanResult {
+        if (!hasPlayServices) return ScanResult.NoBarcode
         return try {
             val text = recognizer.process(InputImage.fromBitmap(bitmap, 0)).await()
-            OcrResult.Text(text.textBlocks.flatMap { it.lines }.joinToString("\n") { it.text })
+            ScanResult.TextRecognized(text.textBlocks.flatMap { it.lines }.joinToString("\n") { it.text })
         } catch (e: MlKitException) {
             if (e.errorCode == MlKitException.UNAVAILABLE) {
                 prepare()
-                OcrResult.Downloading
+                ScanResult.OcrDownloading
             } else {
-                OcrResult.Unavailable
+                ScanResult.NoBarcode
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            OcrResult.Unavailable
+            ScanResult.NoBarcode
         }
     }
 }

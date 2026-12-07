@@ -9,19 +9,14 @@ enum class NfcStatus {
     READY, DISABLED, UNSUPPORTED;
 
     companion object {
-        fun from(hasHce: Boolean, hasAdapter: Boolean, isEnabled: Boolean): NfcStatus = when {
-            !hasHce || !hasAdapter -> UNSUPPORTED
-            !isEnabled -> DISABLED
-            else -> READY
-        }
-
         fun detect(context: Context): NfcStatus {
             val adapter = NfcAdapter.getDefaultAdapter(context)
-            return from(
-                hasHce = context.packageManager.hasSystemFeature(PackageManager.FEATURE_NFC_HOST_CARD_EMULATION),
-                hasAdapter = adapter != null,
-                isEnabled = adapter?.isEnabled == true,
-            )
+            return when {
+                adapter == null -> UNSUPPORTED
+                !context.packageManager.hasSystemFeature(PackageManager.FEATURE_NFC_HOST_CARD_EMULATION) -> UNSUPPORTED
+                !adapter.isEnabled -> DISABLED
+                else -> READY
+            }
         }
     }
 }
