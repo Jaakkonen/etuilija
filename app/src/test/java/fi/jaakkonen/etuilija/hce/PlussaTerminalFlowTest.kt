@@ -1,6 +1,9 @@
 package fi.jaakkonen.etuilija.hce
 
-import fi.jaakkonen.etuilija.model.CardProvider
+import fi.jaakkonen.etuilija.card.CardProvider
+import fi.jaakkonen.etuilija.nfc.apdu.PaymentDirectory
+import fi.jaakkonen.etuilija.nfc.apdu.hexToBytes
+import fi.jaakkonen.etuilija.nfc.apdu.toHex
 import net.jqwik.api.ForAll
 import net.jqwik.api.Property
 import net.jqwik.api.constraints.NumericChars
@@ -12,7 +15,7 @@ import java.io.File
 import java.math.BigInteger
 
 /**
- * Plays the K-Group terminal against the HCE command processor and checks the result against
+ * Plays the K-Group terminal against the HCE command emulator and checks the result against
  * the algorithm of the official Plussa-mobiilikortti app (1.4.4), which is known to work at the till.
  */
 class PlussaTerminalFlowTest {
@@ -24,7 +27,7 @@ class PlussaTerminalFlowTest {
     )
 
     private fun tap(cardNumber: String, command: String = selectPse[0]): ByteArray =
-        ApduCommandProcessor { if (it == CardProvider.K_PLUSSA) cardNumber else "" }
+        LoyaltyCardEmulator(cardNumber = { if (it == CardProvider.K_PLUSSA) cardNumber else "" })
             .process(command.hexToBytes())
 
     /**
@@ -111,17 +114,17 @@ class PlussaTerminalFlowTest {
 
     @Test
     fun aSecondTapInTheSameSessionStillAnswers() {
-        val processor = ApduCommandProcessor { "7032401234567890" }
-        val first = processor.process(selectPse[0].hexToBytes()).toHex()
-        processor.reset()
-        assertEquals(first, processor.process(selectPse[0].hexToBytes()).toHex())
+        val emulator = LoyaltyCardEmulator(cardNumber = { "7032401234567890" })
+        val first = emulator.process(selectPse[0].hexToBytes()).toHex()
+        emulator.endSession()
+        assertEquals(first, emulator.process(selectPse[0].hexToBytes()).toHex())
     }
 
     /** Android only routes a terminal's SELECT to the service if its AID is declared here. */
     @Test
     fun pseAidIsRegisteredForCardEmulationInTheOtherCategory() {
         val xml = File("src/main/res/xml/apduservice.xml").readText()
-        assertTrue(xml.contains("""android:name="${ApduProtocol.AID_PSE}""""))
+        assertTrue(xml.contains("""android:name="${PaymentDirectory.PSE}""""))
         assertTrue(xml.contains("""android:category="other""""))
         assertTrue(xml.contains("""android:requireDeviceUnlock="false""""))
     }

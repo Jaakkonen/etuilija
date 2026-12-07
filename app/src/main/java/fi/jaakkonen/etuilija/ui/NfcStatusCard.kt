@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fi.jaakkonen.etuilija.R
+import fi.jaakkonen.etuilija.nfc.NfcStatus
 
 @Composable
 fun NfcStatusCard(

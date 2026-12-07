@@ -4,39 +4,46 @@ import android.nfc.cardemulation.HostApduService
 import android.os.Bundle
 import android.util.Log
 import fi.jaakkonen.etuilija.data.LoyaltyCardRepository
+import fi.jaakkonen.etuilija.nfc.apdu.StatusWord
+import fi.jaakkonen.etuilija.nfc.apdu.toHex
 
-/** Thin Android wrapper around [ApduCommandProcessor]; never lets an exception reach the NFC stack. */
+/**
+ * Android's entry point for card emulation: hands every command to [LoyaltyCardEmulator] and never
+ * lets an exception reach the NFC stack. The class name is registered with the system and must
+ * not change.
+ */
 class UnifiedLoyaltyHceService : HostApduService() {
 
-    private lateinit var processor: ApduCommandProcessor
-    private lateinit var feedback: CardReadFeedback
+    private lateinit var emulator: LoyaltyCardEmulator
 
     override fun onCreate() {
         super.onCreate()
         val repository = LoyaltyCardRepository(applicationContext)
-        processor = ApduCommandProcessor(repository::getSBonusCapture, repository::getCardNumber)
-        feedback = CardReadFeedback(applicationContext)
+        val feedback = TerminalReadFeedback(applicationContext)
+        emulator = LoyaltyCardEmulator(
+            cardNumber = repository::cardNumber,
+            sBonusCapture = repository::sBonusCapture,
+            onTerminalRead = feedback::onTerminalRead,
+        )
     }
 
     override fun processCommandApdu(commandApdu: ByteArray?, extras: Bundle?): ByteArray {
         return try {
-            val readBefore = processor.cardRead
-            val response = processor.process(commandApdu)
-            processor.cardRead?.takeIf { it != readBefore }?.let(feedback::cardRead)
-            if (Log.isLoggable(TAG, Log.DEBUG)) {
-                // Only the command is logged; responses may contain card numbers.
-                Log.d(TAG, "APDU ${commandApdu?.toHex()} -> SW ${response.takeLast(2).toByteArray().toHex()}")
+            emulator.process(commandApdu).also { response ->
+                if (Log.isLoggable(TAG, Log.DEBUG)) {
+                    // Only the command is logged; responses may contain card numbers.
+                    Log.d(TAG, "APDU ${commandApdu?.toHex()} -> SW ${response.takeLast(2).toByteArray().toHex()}")
+                }
             }
-            response
         } catch (e: Exception) {
             Log.e(TAG, "Failed to process APDU", e)
-            ApduProtocol.SW_INTERNAL_ERROR
+            StatusWord.UNKNOWN_ERROR
         }
     }
 
     override fun onDeactivated(reason: Int) {
-        Log.i(TAG, "HCE session deactivated (reason=$reason, app=${processor.selectedApp})")
-        processor.reset()
+        Log.i(TAG, "HCE session deactivated (reason=$reason, app=${emulator.selectedApplication})")
+        emulator.endSession()
     }
 
     private companion object {

@@ -1,57 +1,69 @@
 package fi.jaakkonen.etuilija.data
 
 import android.content.Context
-import android.content.SharedPreferences
-import fi.jaakkonen.etuilija.hce.SBonusCardReader
-import fi.jaakkonen.etuilija.model.CardOrder
-import fi.jaakkonen.etuilija.model.CardProvider
+import fi.jaakkonen.etuilija.card.CardNumbers
+import fi.jaakkonen.etuilija.card.CardOrder
+import fi.jaakkonen.etuilija.card.CardProvider
+import fi.jaakkonen.etuilija.nfc.sbonus.SBonusCapture
 
-/** Minimal key-value abstraction so the repository can be unit tested without Android. */
-interface KeyValueStore {
-    fun getString(key: String): String?
-    fun putString(key: String, value: String)
-    fun remove(key: String)
-}
-
-class SharedPreferencesStore(private val prefs: SharedPreferences) : KeyValueStore {
-    override fun getString(key: String): String? = prefs.getString(key, null)
-    override fun putString(key: String, value: String) = prefs.edit().putString(key, value).apply()
-    override fun remove(key: String) = prefs.edit().remove(key).apply()
-}
-
+/**
+ * The user's cards. Read by the wallet screen, the card emulation and the Quick Settings tile, so
+ * every rule about what may be stored together lives here.
+ */
 class LoyaltyCardRepository(private val store: KeyValueStore) {
 
     constructor(context: Context) : this(
         SharedPreferencesStore(context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE))
     )
 
-    companion object {
-        const val PREFS_NAME = "etuilija_loyalty_prefs"
-        const val KEY_CARD_ORDER = "card_order"
-        const val KEY_S_BONUS_CAPTURE = "s_bonus_capture"
-    }
+    /** The saved number as digits; "" when the card is not set up. */
+    fun cardNumber(provider: CardProvider): String =
+        CardNumbers.sanitize(store.getString(provider.storageKey).orEmpty())
 
-    fun getCardNumber(provider: CardProvider): String =
-        CardProvider.sanitize(store.getString(provider.storageKey).orEmpty())
-
-    /** Stores the digits of [number]; a number without digits clears the card. */
+    /**
+     * Stores the digits of [number]; a number without digits removes the card. An S-Etukortti
+     * capture of a different card is dropped, so the emulation never replays someone else's number.
+     */
     fun saveCardNumber(provider: CardProvider, number: String) {
-        val clean = CardProvider.sanitize(number)
-        if (clean.isEmpty()) clearCardNumber(provider) else store.putString(provider.storageKey, clean)
+        val clean = CardNumbers.sanitize(number)
+        if (clean.isEmpty()) return removeCard(provider)
+        store.putString(provider.storageKey, clean)
+        if (provider == CardProvider.S_BONUS) {
+            val captured = sBonusCapture()?.cardNumber
+            if (captured != null && captured != clean) saveSBonusCapture(null)
+        }
     }
 
-    fun clearCardNumber(provider: CardProvider) = store.remove(provider.storageKey)
+    /** Removes the card, together with anything read from it. */
+    fun removeCard(provider: CardProvider) {
+        store.remove(provider.storageKey)
+        if (provider == CardProvider.S_BONUS) saveSBonusCapture(null)
+    }
 
     /** Replies read from the user's physical S-Etukortti, replayed by the card emulation. */
-    fun getSBonusCapture(): Map<String, String> = SBonusCardReader.decode(store.getString(KEY_S_BONUS_CAPTURE))
+    fun sBonusCapture(): SBonusCapture? = SBonusCapture.decode(store.getString(KEY_S_BONUS_CAPTURE))
 
-    fun saveSBonusCapture(capture: Map<String, String>) =
-        if (capture.isEmpty()) store.remove(KEY_S_BONUS_CAPTURE)
-        else store.putString(KEY_S_BONUS_CAPTURE, SBonusCardReader.encode(capture))
+    fun saveSBonusCapture(capture: SBonusCapture?) =
+        if (capture == null) store.remove(KEY_S_BONUS_CAPTURE)
+        else store.putString(KEY_S_BONUS_CAPTURE, capture.encode())
 
-    fun getCardOrder(): List<CardProvider> = CardOrder.parse(store.getString(KEY_CARD_ORDER))
+    fun cardOrder(): List<CardProvider> = CardOrder.parse(store.getString(KEY_CARD_ORDER))
 
     /** Persists [order], normalised to a full permutation of all providers. */
     fun saveCardOrder(order: List<CardProvider>) =
         store.putString(KEY_CARD_ORDER, CardOrder.serialize(CardOrder.normalize(order)))
+
+    companion object {
+        // Keys are kept compatible with data written by earlier versions.
+        private const val PREFS_NAME = "etuilija_loyalty_prefs"
+        private const val KEY_CARD_ORDER = "card_order"
+        private const val KEY_S_BONUS_CAPTURE = "s_bonus_capture"
+
+        private val CardProvider.storageKey: String
+            get() = when (this) {
+                CardProvider.S_BONUS -> "card_s_bonus"
+                CardProvider.K_PLUSSA -> "card_k_plussa"
+                CardProvider.LIDL_PLUS -> "card_lidl_plus"
+            }
+    }
 }

@@ -23,6 +23,25 @@ Touch and hold a card, then drag it to reorder the wallet. Move up and Move down
 ./gradlew assembleRelease  # app/build/outputs/apk/release/
 ```
 
+## Code layout
+
+Packages under `app/src/main/java/fi/jaakkonen/etuilija/`, lower layers first. A package only uses the ones above it.
+
+| Package | What it holds |
+|---|---|
+| `card` | The programmes (`CardProvider`), number validation and extraction, card order. Pure Kotlin. |
+| `nfc/apdu` | ISO 7816 building blocks: hex, BER-TLV, command APDUs, status words, `CardChannel`. Knows nothing about loyalty cards. |
+| `nfc/sbonus`, `nfc/plussa` | Each programme's bytes (AIDs, FCIs, records) and the reader for its physical card. `SBonusCapture` is what is read from a user's own S-Etukortti. |
+| `data` | `LoyaltyCardRepository`, which owns the storage format and the rules about what is stored together. |
+| `hce` | Card emulation: `LoyaltyCardEmulator` routes a terminal's commands to the emulated applications; `UnifiedLoyaltyHceService` is the Android entry point. |
+| `nfc` | NFC while the app is open (`ForegroundNfc`: reader mode, preferred service, NFC status) and `PhysicalCard`, the result of reading a card. |
+| `barcode`, `scan` | QR encoding, barcode decoding, and reading a number from a photo or screenshot (with OCR). |
+| `ui` | Compose screens and `WalletViewModel`. |
+
+`MainActivity`, `hce.UnifiedLoyaltyHceService` and `tile.LidlQrTileService` are registered with the system by class name, so they keep their names and packages.
+
+The HCE tests in `app/src/test/.../hce` replay recorded terminal sessions byte for byte. Run them after any change to emulated bytes.
+
 Release builds are signed with the key in `signing/keystore.properties` (git-ignored) or the `ETUILIJA_KEYSTORE*` environment variables, and fall back to the debug key otherwise.
 
 Pre-built APKs: [Releases](https://github.com/Jaakkonen/etuilija/releases).

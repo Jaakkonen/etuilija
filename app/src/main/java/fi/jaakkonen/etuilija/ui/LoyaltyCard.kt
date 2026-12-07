@@ -45,17 +45,17 @@ private val OnCardMuted = Color.White.copy(alpha = 0.72f)
 
 /** A loyalty card face with ID-1 proportions. Tapping it opens the QR code (Lidl) or the editor. */
 @Composable
-fun LoyaltyCard(state: CardUiState, actions: CardActions, modifier: Modifier = Modifier) {
-    val branding = remember(state.provider) { state.provider.branding() }
+fun LoyaltyCard(card: SavedCard, actions: CardActions, modifier: Modifier = Modifier) {
+    val branding = remember(card.provider) { card.provider.branding() }
     val title = stringResource(branding.title)
     val moveUpLabel = stringResource(R.string.action_move_up)
     val moveDownLabel = stringResource(R.string.action_move_down)
-    val showQr = actions.onShowQr.takeIf { state.isConfigured }
+    val showQr = actions.onShowQr.takeIf { card.isConfigured }
     val primaryAction = showQr ?: actions.onStartEdit
     val primaryLabel = stringResource(
         when {
             showQr != null -> R.string.btn_show_qr
-            state.isConfigured -> R.string.action_edit
+            card.isConfigured -> R.string.action_edit
             else -> R.string.action_add_card
         }
     )
@@ -91,7 +91,7 @@ fun LoyaltyCard(state: CardUiState, actions: CardActions, modifier: Modifier = M
                     Text(stringResource(branding.subtitle), style = MaterialTheme.typography.bodySmall, color = OnCardMuted)
                 }
                 Icon(branding.icon, contentDescription = null, tint = branding.accent, modifier = Modifier.padding(top = 12.dp).size(26.dp))
-                CardOverflowMenu(state, title, actions)
+                CardOverflowMenu(card, title, actions)
             }
             Spacer(Modifier.weight(1f))
             Column(Modifier.padding(end = 14.dp)) {
@@ -99,7 +99,7 @@ fun LoyaltyCard(state: CardUiState, actions: CardActions, modifier: Modifier = M
                     ShowQrPill(branding)
                     Spacer(Modifier.height(14.dp))
                 }
-                if (state.isConfigured) CardNumber(state.savedNumber)
+                if (card.isConfigured) CardNumber(card.number)
             }
         }
     }
@@ -154,14 +154,14 @@ private fun ShowQrPill(branding: CardBranding) {
 }
 
 @Composable
-private fun CardOverflowMenu(state: CardUiState, title: String, actions: CardActions) {
+private fun CardOverflowMenu(card: SavedCard, title: String, actions: CardActions) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }) {
             Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.action_more, title), tint = OnCardMuted)
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            if (state.isConfigured) {
+            if (card.isConfigured) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_edit)) },
                     leadingIcon = { Icon(Icons.Outlined.Edit, null) },
@@ -182,7 +182,7 @@ private fun CardOverflowMenu(state: CardUiState, title: String, actions: CardAct
                     onClick = { expanded = false; move() },
                 )
             }
-            if (state.isConfigured) {
+            if (card.isConfigured) {
                 HorizontalDivider()
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) },

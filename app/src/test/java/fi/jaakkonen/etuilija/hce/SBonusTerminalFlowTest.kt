@@ -1,14 +1,20 @@
 package fi.jaakkonen.etuilija.hce
 
-import fi.jaakkonen.etuilija.model.CardProvider
+import fi.jaakkonen.etuilija.card.CardProvider
+import fi.jaakkonen.etuilija.nfc.apdu.PaymentDirectory
+import fi.jaakkonen.etuilija.nfc.apdu.hexToBytes
+import fi.jaakkonen.etuilija.nfc.apdu.toHex
+import fi.jaakkonen.etuilija.nfc.plussa.PlussaApplication
+import fi.jaakkonen.etuilija.nfc.sbonus.SBonusApplication
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
 /**
- * Plays an S-Group terminal against the HCE command processor. The commands and the expected
+ * Plays an S-Group terminal against the HCE command emulator. The commands and the expected
  * replies are the ones recorded at an S-market terminal reading S-mobiili (NFC snoop log,
  * 2026-11-27), with a test card number in place of the real one.
  */
@@ -16,9 +22,9 @@ class SBonusTerminalFlowTest {
 
     private val number = "60040712345678901"
     private val cards = mutableMapOf(CardProvider.S_BONUS to number)
-    private val processor = ApduCommandProcessor { cards[it].orEmpty() }
+    private val emulator = LoyaltyCardEmulator(cardNumber = { cards[it].orEmpty() })
 
-    private fun send(hex: String): String = processor.process(hex.hexToBytes()).toHex()
+    private fun send(hex: String): String = emulator.process(hex.hexToBytes()).toHex()
 
     private val selectBonus = "00A4040007A000000379000000"
     private val fci = "6F1F8407A0000003790000A5145005424F4E55539F38039F1A02BF0C04DF6501029000"
@@ -30,12 +36,12 @@ class SBonusTerminalFlowTest {
 
         // It selects the bonus application by name, not through a payment directory.
         assertEquals(fci, send(selectBonus))
-        assertEquals(CardProvider.S_BONUS, processor.selectedApp)
-        assertFalse(processor.sBonusRead)
+        assertEquals(CardProvider.S_BONUS, emulator.selectedApplication)
+        assertNull(emulator.terminalRead)
 
         // SFI 1: the card number, then "record not found" ends the file.
         assertEquals("700CDF660960040712345678901F9000", send("00B2010C00"))
-        assertTrue(processor.sBonusRead)
+        assertEquals(CardProvider.S_BONUS, emulator.terminalRead)
         assertEquals("6A83", send("00B2020C00"))
 
         // It selects again and reads SFI 3 the same way.
@@ -44,8 +50,8 @@ class SBonusTerminalFlowTest {
         assertEquals("6A83", send("00B2021C00"))
 
         // Field off: the session is over and nothing leaks into the next tap.
-        processor.reset()
-        assertFalse(processor.sBonusRead)
+        emulator.endSession()
+        assertNull(emulator.terminalRead)
     }
 
     /** A real card keeps its validity in SFI 2; files that do not exist say so. */
@@ -69,12 +75,12 @@ class SBonusTerminalFlowTest {
         cards.clear()
         send(selectBonus)
         assertEquals("6A83", send("00B2010C00"))
-        assertFalse(processor.sBonusRead)
+        assertNull(emulator.terminalRead)
     }
 
     @Test
     fun fciTemplateLengthsAreConsistent() {
-        val body = ApduProtocol.S_BONUS_FCI_RESPONSE_HEX.dropLast(4).hexToBytes()
+        val body = SBonusApplication.FCI.dropLast(4).hexToBytes()
         assertEquals(body.size - 2, body[1].toInt())
     }
 
@@ -103,7 +109,7 @@ class SBonusTerminalFlowTest {
     fun withAPlussaCardTooTheDirectoryFileStillListsTheBonusApplication() {
         cards[CardProvider.K_PLUSSA] = "7032401234567890"
         val pse = send("00A404000E315041592E5359532E4444463031")
-        assertEquals(ApduProtocol.buildPlussaPseResponse("7032401234567890").toHex(), pse)
+        assertEquals(PlussaApplication.pseResponse("7032401234567890").toHex(), pse)
         assertTrue("PSE must point at SFI 1", pse.contains("880101"))
         assertEquals("701261104F07A00000037900005005424F4E55539000", send("00B2010C00"))
     }
@@ -130,7 +136,7 @@ class SBonusTerminalFlowTest {
                 send("00B2%02X%02X00".format(rec, (sfi shl 3) or 4))
             }
         }
-        assertEquals(listOf("700CDF660960040712345678901F9000", ApduProtocol.S_BONUS_VALIDITY_RECORD_HEX), records)
+        assertEquals(listOf("700CDF660960040712345678901F9000", SBonusApplication.VALIDITY_RECORD), records)
     }
 
     @Test
@@ -147,8 +153,8 @@ class SBonusTerminalFlowTest {
         val services = File("src/main/res/xml").listFiles()!!.filter { it.name.startsWith("apduservice") }
         assertEquals(listOf("apduservice.xml"), services.map { it.name })
         val xml = services.single().readText()
-        assertFalse(xml.contains(ApduProtocol.AID_PPSE))
+        assertFalse(xml.contains(PaymentDirectory.PPSE))
         assertFalse(xml.contains("payment\""))
-        assertTrue(xml.contains("""android:name="${ApduProtocol.AID_S_BONUS}""""))
+        assertTrue(xml.contains("""android:name="${SBonusApplication.AID}""""))
     }
 }

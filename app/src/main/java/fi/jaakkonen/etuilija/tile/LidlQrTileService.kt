@@ -8,15 +8,16 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import fi.jaakkonen.etuilija.MainActivity
 import fi.jaakkonen.etuilija.R
+import fi.jaakkonen.etuilija.card.CardProvider
 import fi.jaakkonen.etuilija.data.LoyaltyCardRepository
-import fi.jaakkonen.etuilija.model.CardProvider
 
+/** Quick Settings tile that opens the Lidl Plus QR code. Its class name must not change: users add the tile by it. */
 class LidlQrTileService : TileService() {
 
     override fun onStartListening() {
         super.onStartListening()
         val configured = LoyaltyCardRepository(applicationContext)
-            .getCardNumber(CardProvider.LIDL_PLUS).isNotBlank()
+            .cardNumber(CardProvider.LIDL_PLUS).isNotEmpty()
         qsTile?.apply {
             state = if (configured) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

@@ -28,7 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fi.jaakkonen.etuilija.R
-import fi.jaakkonen.etuilija.model.CardProvider
+import fi.jaakkonen.etuilija.card.CardProvider
 
 private val TileShape = RoundedCornerShape(18.dp)
 

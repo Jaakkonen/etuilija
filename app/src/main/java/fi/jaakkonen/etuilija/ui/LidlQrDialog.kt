@@ -30,12 +30,12 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.google.zxing.common.BitMatrix
 import fi.jaakkonen.etuilija.R
-import fi.jaakkonen.etuilija.qr.QrUtils
+import fi.jaakkonen.etuilija.barcode.QrEncoder
 
 @Composable
 fun LidlQrDialog(cardNumber: String, onDismiss: () -> Unit) {
     MaxBrightnessEffect()
-    val matrix = remember(cardNumber) { QrUtils.encodeToBitMatrix(cardNumber) }
+    val matrix = remember(cardNumber) { QrEncoder.encode(cardNumber) }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Card(

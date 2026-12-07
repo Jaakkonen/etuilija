@@ -7,7 +7,7 @@ import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import fi.jaakkonen.etuilija.R
-import fi.jaakkonen.etuilija.model.CardProvider
+import fi.jaakkonen.etuilija.card.CardProvider
 import fi.jaakkonen.etuilija.ui.theme.CardBrandColors
 import fi.jaakkonen.etuilija.ui.theme.CardBrands
 

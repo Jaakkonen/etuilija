@@ -26,8 +26,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fi.jaakkonen.etuilija.R
-import fi.jaakkonen.etuilija.model.CardProvider
-import fi.jaakkonen.etuilija.model.CardValidation
+import fi.jaakkonen.etuilija.card.CardProvider
+import fi.jaakkonen.etuilija.card.CardValidation
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -40,19 +40,23 @@ data class EditorActions(
     /** Reads the physical card over NFC; null where that is not available. */
     val onReadCard: (() -> Unit)? = null,
     val onCancelReadCard: () -> Unit = {},
-    val isReadingCard: Boolean = false,
-    val hasCardCapture: Boolean = false,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CardEditorSheet(state: CardUiState, actions: EditorActions, snackbarHostState: SnackbarHostState) {
-    val branding = remember(state.provider) { state.provider.branding() }
-    val validation = state.draftValidation
-    val draft = state.draft.orEmpty()
+fun CardEditorSheet(
+    editor: CardEditor,
+    actions: EditorActions,
+    /** The emulation replays what was read from this card. */
+    hasCardCapture: Boolean,
+    snackbarHostState: SnackbarHostState,
+) {
+    val branding = remember(editor.provider) { editor.provider.branding() }
+    val validation = editor.validation
+    val draft = editor.draft
     // While typing, "too short" is expected; only flag a wrong prefix or an over-long number.
     val showError = draft.isNotEmpty() && validation != CardValidation.VALID && validation != CardValidation.TOO_SHORT
-    val canSave = validation == CardValidation.VALID && draft != state.savedNumber
+    val canSave = editor.canSave
     val focusRequester = remember { FocusRequester() }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
@@ -111,10 +115,10 @@ fun CardEditorSheet(state: CardUiState, actions: EditorActions, snackbarHostStat
                 keyboardActions = KeyboardActions(onDone = { save() }),
                 singleLine = true,
                 isError = showError,
-                supportingText = { Text(validationMessage(state.provider, validation, draft)) },
+                supportingText = { Text(validationMessage(editor.provider, validation, draft)) },
                 trailingIcon = {
                     when {
-                        state.isScanning -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                        editor.isScanning -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                         validation == CardValidation.VALID ->
                             Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         showError -> Icon(Icons.Filled.Error, contentDescription = null, tint = MaterialTheme.colorScheme.error)
@@ -129,7 +133,7 @@ fun CardEditorSheet(state: CardUiState, actions: EditorActions, snackbarHostStat
                 actions.onScanCamera?.let { scan ->
                     OutlinedButton(
                         onClick = scan,
-                        enabled = !state.isScanning,
+                        enabled = !editor.isScanning,
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     ) {
@@ -140,7 +144,7 @@ fun CardEditorSheet(state: CardUiState, actions: EditorActions, snackbarHostStat
                 }
                 OutlinedButton(
                     onClick = actions.onScanGallery,
-                    enabled = !state.isScanning,
+                    enabled = !editor.isScanning,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 ) {
@@ -151,14 +155,14 @@ fun CardEditorSheet(state: CardUiState, actions: EditorActions, snackbarHostStat
             }
 
             actions.onReadCard?.let { readCard ->
-                val plussa = state.provider == CardProvider.K_PLUSSA
+                val plussa = editor.provider == CardProvider.K_PLUSSA
                 Spacer(Modifier.height(12.dp))
                 OutlinedButton(
-                    onClick = if (actions.isReadingCard) actions.onCancelReadCard else readCard,
+                    onClick = if (editor.isReadingCard) actions.onCancelReadCard else readCard,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
-                    if (actions.isReadingCard) {
+                    if (editor.isReadingCard) {
                         CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                     } else {
                         Icon(Icons.Filled.Nfc, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -167,7 +171,7 @@ fun CardEditorSheet(state: CardUiState, actions: EditorActions, snackbarHostStat
                     Text(
                         stringResource(
                             when {
-                                actions.isReadingCard -> R.string.action_read_card_cancel
+                                editor.isReadingCard -> R.string.action_read_card_cancel
                                 plussa -> R.string.action_read_card_plussa
                                 else -> R.string.action_read_card
                             }
@@ -179,10 +183,10 @@ fun CardEditorSheet(state: CardUiState, actions: EditorActions, snackbarHostStat
                 Text(
                     stringResource(
                         when {
-                            plussa && actions.isReadingCard -> R.string.read_card_waiting_plussa
+                            plussa && editor.isReadingCard -> R.string.read_card_waiting_plussa
                             plussa -> R.string.read_card_hint_plussa
-                            actions.isReadingCard -> R.string.read_card_waiting
-                            actions.hasCardCapture -> R.string.read_card_done
+                            editor.isReadingCard -> R.string.read_card_waiting
+                            hasCardCapture -> R.string.read_card_done
                             else -> R.string.read_card_hint
                         }
                     ),

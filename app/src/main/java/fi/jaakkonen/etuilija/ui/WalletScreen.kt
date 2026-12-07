@@ -31,12 +31,13 @@ import androidx.compose.ui.zIndex
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.jaakkonen.etuilija.R
-import fi.jaakkonen.etuilija.model.CardProvider
+import fi.jaakkonen.etuilija.nfc.NfcStatus
+import fi.jaakkonen.etuilija.card.CardProvider
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WalletScreen(viewModel: MainViewModel) {
+fun WalletScreen(viewModel: WalletViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val haptics = rememberHaptics()
@@ -195,7 +196,7 @@ fun WalletScreen(viewModel: MainViewModel) {
                 val provider = card.provider
                 val moving = (activeDrag ?: settling)?.takeIf { it.provider == provider }
                 LoyaltyCard(
-                    state = card,
+                    card = card,
                     actions = CardActions(
                         onStartEdit = { viewModel.startEditing(provider) },
                         onDelete = { viewModel.delete(provider) },
@@ -227,29 +228,18 @@ fun WalletScreen(viewModel: MainViewModel) {
 
     if (showAbout) AboutDialog(onDismiss = { showAbout = false }, onShowLicenses = { showAbout = false; showLicenses = true })
 
-    state.cards.firstOrNull { it.isEditing }?.let { card ->
-        val provider = card.provider
+    state.editor?.let { editor ->
         CardEditorSheet(
-            state = card,
+            editor = editor,
             actions = EditorActions(
-                onDraftChange = { viewModel.updateDraft(provider, it) },
-                onCancel = { viewModel.cancelEditing(provider) },
-                onSave = { viewModel.save(provider) },
-                onReadCard = when {
-                    state.nfcStatus != NfcStatus.READY -> null
-                    provider == CardProvider.S_BONUS -> ({ viewModel.requestSBonusCardRead() })
-                    provider == CardProvider.K_PLUSSA -> ({ viewModel.requestPlussaCardRead() })
-                    else -> null
-                },
-                onCancelReadCard = {
-                    viewModel.cancelSBonusCardRead()
-                    viewModel.cancelPlussaCardRead()
-                },
-                isReadingCard = state.cardReadRequest == provider,
-                hasCardCapture = provider == CardProvider.S_BONUS && state.hasSBonusCapture,
+                onDraftChange = viewModel::updateDraft,
+                onCancel = viewModel::cancelEditing,
+                onSave = viewModel::save,
+                onReadCard = if (editor.provider.usesNfc && state.nfcStatus == NfcStatus.READY) viewModel::requestCardRead else null,
+                onCancelReadCard = viewModel::cancelCardRead,
                 onScanCamera = if (hasCamera) {
                     {
-                        viewModel.beginScan(provider)
+                        viewModel.beginScan()
                         try {
                             cameraLauncher.launch(captureUri(context))
                         } catch (e: ActivityNotFoundException) {
@@ -258,7 +248,7 @@ fun WalletScreen(viewModel: MainViewModel) {
                     }
                 } else null,
                 onScanGallery = {
-                    viewModel.beginScan(provider)
+                    viewModel.beginScan()
                     try {
                         galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     } catch (e: ActivityNotFoundException) {
@@ -266,13 +256,14 @@ fun WalletScreen(viewModel: MainViewModel) {
                     }
                 },
             ),
+            hasCardCapture = editor.provider == CardProvider.S_BONUS && state.hasSBonusCapture,
             snackbarHostState = snackbarHostState,
         )
     }
 
     val lidl = state.card(CardProvider.LIDL_PLUS)
     if (state.showLidlQr && lidl.isConfigured) {
-        LidlQrDialog(cardNumber = lidl.savedNumber, onDismiss = viewModel::dismissLidlQr)
+        LidlQrDialog(cardNumber = lidl.number, onDismiss = viewModel::dismissLidlQr)
     }
 }
 
