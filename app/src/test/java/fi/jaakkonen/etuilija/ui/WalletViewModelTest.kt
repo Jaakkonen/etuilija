@@ -7,7 +7,6 @@ import fi.jaakkonen.etuilija.card.CardProvider
 import fi.jaakkonen.etuilija.data.InMemoryPrefs
 import fi.jaakkonen.etuilija.data.LoyaltyCardRepository
 import fi.jaakkonen.etuilija.nfc.PhysicalCard
-import fi.jaakkonen.etuilija.nfc.sbonus.SBonusCapture
 import fi.jaakkonen.etuilija.scan.ScanResult
 import org.junit.Assert.*
 import org.junit.Test
@@ -222,37 +221,31 @@ class WalletViewModelTest {
 
     // --- Reading a physical card ---------------------------------------------------------------
 
-    private val capture = SBonusCapture.decode("SELECT=6F098407A00000037900009000;R2.1=700CDF66096004071234567890129000")!!
-
     private fun WalletViewModel.readingCard(provider: CardProvider) = apply {
         startEditing(provider)
         requestCardRead()
     }
 
     @Test
-    fun readingThePhysicalCardStoresItsRepliesAndNumber() {
+    fun readingAnSEtukorttiSavesItsNumber() {
         val vm = viewModel().readingCard(CardProvider.S_BONUS)
         assertEquals(CardProvider.S_BONUS, vm.s.cardReadRequest)
 
-        vm.onCardTapped(PhysicalCard.SBonus(capture))
+        vm.onCardTapped(PhysicalCard(CardProvider.S_BONUS, "600407123456789012"))
         assertNull(vm.s.cardReadRequest)
         assertNull(vm.s.editor)
-        assertTrue(vm.s.hasSBonusCapture)
         assertEquals("600407123456789012", vm.s.card(CardProvider.S_BONUS).number)
-        assertEquals(capture, repository.sBonusCapture())
-        assertEquals(R.string.msg_s_card_read, vm.s.message?.text)
-        // Survives a restart.
-        assertTrue(viewModel().s.hasSBonusCapture)
+        assertEquals("600407123456789012", repository.cardNumber(CardProvider.S_BONUS))
+        assertEquals(R.string.msg_card_saved, vm.s.message?.text)
     }
 
     @Test
-    fun cardWithoutANumberIsStoredAndTheEditorStaysOpen() {
+    fun invalidSEtukorttiNumberIsRejectedAndStoresNothing() {
         val vm = viewModel().readingCard(CardProvider.S_BONUS)
-        vm.onCardTapped(PhysicalCard.SBonus(SBonusCapture.decode("SELECT=6F009000;R1.1=70009000")!!))
-        assertTrue(vm.s.hasSBonusCapture)
-        assertNull(vm.s.cardReadRequest)
-        assertEquals(CardProvider.S_BONUS, vm.s.editor?.provider)
-        assertEquals(R.string.msg_s_card_read_no_number, vm.s.message?.text)
+        vm.onCardTapped(PhysicalCard(CardProvider.S_BONUS, "1234"))
+        assertEquals(CardProvider.S_BONUS, vm.s.cardReadRequest)
+        assertEquals("", repository.cardNumber(CardProvider.S_BONUS))
+        assertEquals(R.string.msg_s_card_read_failed, vm.s.message?.text)
     }
 
     @Test
@@ -260,17 +253,16 @@ class WalletViewModelTest {
         val vm = viewModel().readingCard(CardProvider.S_BONUS)
         vm.onCardTapped(null)
         assertEquals(CardProvider.S_BONUS, vm.s.cardReadRequest)
-        assertFalse(vm.s.hasSBonusCapture)
+        assertEquals("", repository.cardNumber(CardProvider.S_BONUS))
         assertEquals(R.string.msg_s_card_read_failed, vm.s.message?.text)
     }
 
     @Test
     fun cardTapWithoutARequestIsIgnored() {
         val vm = viewModel()
-        vm.onCardTapped(PhysicalCard.SBonus(capture))
-        vm.onCardTapped(PhysicalCard.Plussa("7032401234567890"))
-        assertFalse(vm.s.hasSBonusCapture)
-        assertNull(repository.sBonusCapture())
+        vm.onCardTapped(PhysicalCard(CardProvider.S_BONUS, "600407123456789012"))
+        vm.onCardTapped(PhysicalCard(CardProvider.K_PLUSSA, "7032401234567890"))
+        assertEquals("", repository.cardNumber(CardProvider.S_BONUS))
         assertEquals("", repository.cardNumber(CardProvider.K_PLUSSA))
         assertNull(vm.s.message)
     }
@@ -278,8 +270,8 @@ class WalletViewModelTest {
     @Test
     fun cardForAnotherProgrammeIsRefused() {
         val vm = viewModel().readingCard(CardProvider.K_PLUSSA)
-        vm.onCardTapped(PhysicalCard.SBonus(capture))
-        assertNull(repository.sBonusCapture())
+        vm.onCardTapped(PhysicalCard(CardProvider.S_BONUS, "600407123456789012"))
+        assertEquals("", repository.cardNumber(CardProvider.S_BONUS))
         assertEquals(R.string.msg_k_card_read_failed, vm.s.message?.text)
         assertEquals(CardProvider.K_PLUSSA, vm.s.cardReadRequest)
     }
@@ -291,50 +283,21 @@ class WalletViewModelTest {
     }
 
     @Test
-    fun typingADifferentNumberOrRemovingTheCardDropsTheCapture() {
-        val vm = viewModel().readingCard(CardProvider.S_BONUS)
-        vm.onCardTapped(PhysicalCard.SBonus(capture))
-
-        vm.startEditing(CardProvider.S_BONUS)
-        vm.updateDraft("600407999999999999")
-        vm.save()
-        assertFalse(vm.s.hasSBonusCapture)
-        assertNull(repository.sBonusCapture())
-
-        vm.readingCard(CardProvider.S_BONUS)
-        vm.onCardTapped(PhysicalCard.SBonus(capture))
-        vm.delete(CardProvider.S_BONUS)
-        assertFalse(vm.s.hasSBonusCapture)
-        assertNull(repository.sBonusCapture())
-    }
-
-    @Test
-    fun undoingTheRemovalRestoresTheCapture() {
-        val vm = viewModel().readingCard(CardProvider.S_BONUS)
-        vm.onCardTapped(PhysicalCard.SBonus(capture))
-        vm.delete(CardProvider.S_BONUS)
-        vm.undoDelete()
-        assertTrue(vm.s.hasSBonusCapture)
-        assertEquals(capture, repository.sBonusCapture())
-        assertEquals("600407123456789012", vm.s.card(CardProvider.S_BONUS).number)
-    }
-
-    @Test
     fun readingAPlussaCardSavesItsNumber() {
         val vm = viewModel().readingCard(CardProvider.K_PLUSSA)
         assertEquals(CardProvider.K_PLUSSA, vm.s.cardReadRequest)
 
-        vm.onCardTapped(PhysicalCard.Plussa("7032401234567890"))
+        vm.onCardTapped(PhysicalCard(CardProvider.K_PLUSSA, "7032401234567890"))
         assertNull(vm.s.cardReadRequest)
         assertEquals("7032401234567890", vm.s.card(CardProvider.K_PLUSSA).number)
         assertEquals("7032401234567890", repository.cardNumber(CardProvider.K_PLUSSA))
-        assertEquals(R.string.msg_k_card_read, vm.s.message?.text)
+        assertEquals(R.string.msg_card_saved, vm.s.message?.text)
     }
 
     @Test
     fun invalidPlussaNumberKeepsWaitingAndSavesNothing() {
         val vm = viewModel().readingCard(CardProvider.K_PLUSSA)
-        vm.onCardTapped(PhysicalCard.Plussa("1234"))
+        vm.onCardTapped(PhysicalCard(CardProvider.K_PLUSSA, "1234"))
         assertEquals(CardProvider.K_PLUSSA, vm.s.cardReadRequest)
         assertEquals("", repository.cardNumber(CardProvider.K_PLUSSA))
         assertEquals(R.string.msg_k_card_read_failed, vm.s.message?.text)

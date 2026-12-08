@@ -39,8 +39,8 @@ fun NfcStatusCard(
     val (title, description) = when {
         status == NfcStatus.UNSUPPORTED -> R.string.nfc_unsupported_title to R.string.nfc_unsupported_desc
         status == NfcStatus.DISABLED -> R.string.nfc_disabled_title to R.string.nfc_disabled_desc
-        hasNfcCard -> R.string.hce_active_title to R.string.hce_active_desc
-        else -> R.string.nfc_no_cards_title to R.string.nfc_no_cards_desc
+        hasNfcCard -> R.string.nfc_ready_title to R.string.hce_active_desc
+        else -> R.string.nfc_ready_title to R.string.nfc_no_cards_desc
     }
 
     Card(

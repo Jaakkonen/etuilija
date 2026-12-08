@@ -7,9 +7,7 @@ import fi.jaakkonen.etuilija.nfc.apdu.StatusWord
 import fi.jaakkonen.etuilija.nfc.apdu.hexToBytes
 import fi.jaakkonen.etuilija.nfc.apdu.toHex
 import fi.jaakkonen.etuilija.nfc.plussa.PlussaApplication
-import fi.jaakkonen.etuilija.nfc.sbonus.RecordAddress
 import fi.jaakkonen.etuilija.nfc.sbonus.SBonusApplication
-import fi.jaakkonen.etuilija.nfc.sbonus.SBonusCapture
 
 /**
  * Answers a checkout terminal for the stored cards: routes each command to the selected
@@ -19,13 +17,10 @@ import fi.jaakkonen.etuilija.nfc.sbonus.SBonusCapture
  * command, so a card edited in the app is used from the next tap on.
  *
  * @param cardNumber the stored number of a card, "" when it is not set up.
- * @param sBonusCapture replies read from the user's own S-Etukortti; when present they are
- *   replayed as they are, in place of the reconstructed bonus application.
  * @param onTerminalRead called when a terminal has been handed a card number, once per card and session.
  */
 class LoyaltyCardEmulator(
     private val cardNumber: (CardProvider) -> String,
-    private val sBonusCapture: () -> SBonusCapture? = { null },
     private val onTerminalRead: (CardProvider) -> Unit = {},
 ) {
     private enum class Selection { NONE, DIRECTORY, S_BONUS, K_PLUSSA }
@@ -53,7 +48,7 @@ class LoyaltyCardEmulator(
             // The bonus application's FCI asks for the terminal country code (PDOL), so a terminal
             // may follow with GET PROCESSING OPTIONS to learn where the records are.
             command.isGetProcessingOptions() ->
-                if (selection == Selection.S_BONUS) sBonusProcessingOptions() else StatusWord.SUCCESS
+                if (selection == Selection.S_BONUS) SBonusApplication.PROCESSING_OPTIONS.hexToBytes() else StatusWord.SUCCESS
             command.isGetChallenge() -> DUMMY_CHALLENGE + StatusWord.SUCCESS
             else -> StatusWord.SUCCESS
         }
@@ -72,7 +67,7 @@ class LoyaltyCardEmulator(
             aid.isEmpty() -> StatusWord.FILE_NOT_FOUND
             aid.startsWith(SBonusApplication.AID, ignoreCase = true) -> {
                 selection = Selection.S_BONUS
-                sBonusSelect()
+                SBonusApplication.FCI.hexToBytes()
             }
             aid.startsWith(PlussaApplication.AID_PREFIX, ignoreCase = true) -> {
                 selection = Selection.K_PLUSSA
@@ -123,17 +118,11 @@ class LoyaltyCardEmulator(
     }
 
     /**
-     * The bonus application: the user's own card replayed when it has been read, otherwise
-     * reconstructed from the number. An S-Group terminal reads SFI 1 from record 1 upwards until
-     * "record not found", then does the same for SFI 3, so records that do not exist must say so.
+     * The bonus application, reconstructed from the stored number. An S-Group terminal reads
+     * SFI 1 from record 1 upwards until "record not found", then does the same for SFI 3, so
+     * records that do not exist must say so.
      */
     private fun sBonusRecord(sfi: Int, record: Int): ByteArray {
-        val capture = sBonusCapture()
-        if (capture != null) {
-            val response = capture.records[RecordAddress(sfi, record)] ?: return StatusWord.RECORD_NOT_FOUND
-            reveal(CardProvider.S_BONUS)
-            return response
-        }
         val number = cardNumber(CardProvider.S_BONUS)
         if (record != 1 || number.isEmpty()) return StatusWord.RECORD_NOT_FOUND
         return when (sfi) {
@@ -142,14 +131,6 @@ class LoyaltyCardEmulator(
             3 -> SBonusApplication.SFI3_RECORD.hexToBytes()
             else -> StatusWord.RECORD_NOT_FOUND
         }
-    }
-
-    private fun sBonusSelect(): ByteArray = sBonusCapture()?.select ?: SBonusApplication.FCI.hexToBytes()
-
-    // A card that refused it is replayed refusing it too.
-    private fun sBonusProcessingOptions(): ByteArray {
-        val capture = sBonusCapture() ?: return SBonusApplication.PROCESSING_OPTIONS.hexToBytes()
-        return capture.processingOptions ?: StatusWord.FUNCTION_NOT_SUPPORTED
     }
 
     private fun reveal(provider: CardProvider) {

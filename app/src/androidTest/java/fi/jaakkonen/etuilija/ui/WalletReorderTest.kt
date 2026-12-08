@@ -1,5 +1,6 @@
 package fi.jaakkonen.etuilija.ui
 
+import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
@@ -13,12 +14,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import fi.jaakkonen.etuilija.data.KeyValueStore
+import androidx.test.platform.app.InstrumentationRegistry
+import fi.jaakkonen.etuilija.card.CardProvider
 import fi.jaakkonen.etuilija.data.LoyaltyCardRepository
-import fi.jaakkonen.etuilija.model.CardProvider
 import fi.jaakkonen.etuilija.scan.ScanResult
 import fi.jaakkonen.etuilija.ui.theme.EtuilijaTheme
 import org.junit.Assert.*
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,15 +29,18 @@ import org.junit.runner.RunWith
 class WalletReorderTest {
     @get:Rule val compose = createComposeRule()
 
-    private val values = mutableMapOf<String, String>()
-    private val repository = LoyaltyCardRepository(object : KeyValueStore {
-        override fun getString(key: String) = values[key]
-        override fun putString(key: String, value: String) { values[key] = value }
-        override fun remove(key: String) { values.remove(key) }
-    })
+    private lateinit var repository: LoyaltyCardRepository
     private val original = listOf(CardProvider.LIDL_PLUS, CardProvider.S_BONUS)
-    private fun viewModel() = MainViewModel(SavedStateHandle(), repository) { ScanResult.NoBarcode }
-    private val MainViewModel.order get() = state.value.configuredCards.map { it.provider }
+    private fun viewModel() = WalletViewModel(SavedStateHandle(), repository) { ScanResult.NoBarcode }
+    private val WalletViewModel.order get() = state.value.configuredCards.map { it.provider }
+
+    @Before
+    fun setUp() {
+        val prefs = InstrumentationRegistry.getInstrumentation().targetContext
+            .getSharedPreferences("wallet_reorder_test", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        repository = LoyaltyCardRepository(prefs)
+    }
 
     @Test
     fun dropChangesRenderedOrderAndSurvivesFreshViewModel() {
@@ -113,7 +118,7 @@ class WalletReorderTest {
         }
     }
 
-    private fun showWallet(height: Dp = Dp.Unspecified): MainViewModel {
+    private fun showWallet(height: Dp = Dp.Unspecified): WalletViewModel {
         repository.saveCardNumber(CardProvider.LIDL_PLUS, "771234567890123456")
         repository.saveCardNumber(CardProvider.S_BONUS, "600407123456789012")
         val wallet = viewModel()

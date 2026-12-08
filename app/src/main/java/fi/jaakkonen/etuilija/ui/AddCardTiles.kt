@@ -58,7 +58,7 @@ fun AddCardTiles(providers: List<CardProvider>, onAdd: (CardProvider) -> Unit, m
 @Composable
 private fun AddCardTile(provider: CardProvider, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val branding = remember(provider) { provider.branding() }
-    val title = stringResource(branding.title)
+    val title = provider.displayName
     val a11y = stringResource(R.string.add_card_a11y, title)
     Column(
         modifier

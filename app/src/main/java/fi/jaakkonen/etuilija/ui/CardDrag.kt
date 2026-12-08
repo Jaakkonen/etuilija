@@ -14,8 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.LayoutDirection
-import fi.jaakkonen.etuilija.model.CardOrder
-import fi.jaakkonen.etuilija.model.CardProvider
+import fi.jaakkonen.etuilija.card.CardOrder
+import fi.jaakkonen.etuilija.card.CardProvider
 import kotlin.math.abs
 
 // The NFC status is the first LazyColumn item.

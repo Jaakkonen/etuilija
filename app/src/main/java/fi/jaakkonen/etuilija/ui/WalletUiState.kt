@@ -39,8 +39,6 @@ data class WalletUiState(
     /** Every provider, in the user's order. */
     val cards: List<SavedCard>,
     val editor: CardEditor? = null,
-    /** The emulation replays replies read from the user's own S-Etukortti. */
-    val hasSBonusCapture: Boolean = false,
     val nfcStatus: NfcStatus = NfcStatus.READY,
     val showLidlQr: Boolean = false,
     val message: UserMessage? = null,

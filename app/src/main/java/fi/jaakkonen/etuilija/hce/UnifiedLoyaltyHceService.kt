@@ -22,7 +22,6 @@ class UnifiedLoyaltyHceService : HostApduService() {
         val feedback = TerminalReadFeedback(applicationContext)
         emulator = LoyaltyCardEmulator(
             cardNumber = repository::cardNumber,
-            sBonusCapture = repository::sBonusCapture,
             onTerminalRead = feedback::onTerminalRead,
         )
     }

@@ -1,46 +1,31 @@
 <resources>
-    <string name="hce_service_desc">Etuilijan kanta-asiakaskortit (S-Etukortti ja K-Plussa)</string>
-    <string name="aid_group_desc">Etuilijan kanta-asiakaskortit</string>
-    <string name="tile_lidl_qr">Lidl Plus QR</string>
+    <string name="hce_service_desc">S-Etukortti ja K-Plussa</string>
+    <string name="aid_group_desc">Kanta-asiakaskortit</string>
     <string name="tile_show_qr">Näytä QR</string>
     <string name="tile_not_set">Ei lisätty</string>
 
     <!-- NFC status -->
-    <string name="hce_active_title">NFC-kortit käytössä</string>
-    <string name="hce_active_desc">Näytä puhelinta maksupäätteelle, kun näyttö on päällä. Sovellusta ei tarvitse avata, ja Google Wallet toimii edelleen maksamiseen.</string>
+    <string name="nfc_ready_title">NFC valmiina</string>
+    <string name="hce_active_desc">Näytä puhelinta maksupäätteelle näyttö päällä.</string>
+    <string name="nfc_no_cards_desc">Lisää S-Etukortti tai K-Plussa maksupäätteellä käyttöä varten.</string>
+    <string name="nfc_disabled_title">NFC on pois päältä</string>
+    <string name="nfc_disabled_desc">Laita NFC päälle korttien käyttöä varten.</string>
+    <string name="nfc_unsupported_title">NFC ei tuettu</string>
+    <string name="nfc_unsupported_desc">Tämä puhelin ei tue lähilukukortteja. Lidl Plus toimii silti.</string>
+    <string name="action_open_nfc_settings">NFC-asetukset</string>
+
+    <!-- NFC card reading -->
     <string name="msg_s_bonus_read">S-Etukortti luettu</string>
     <string name="msg_k_plussa_read">K-Plussa luettu</string>
-    <string name="action_read_card">Lue S-Etukortti (NFC)</string>
-    <string name="action_read_card_plussa">Lue Plussa-kortti (NFC)</string>
-    <string name="read_card_hint_plussa">Pidä tämän puhelimen takana lähimaksukorttia, jossa on K-Plussa, tai toista puhelinta, jossa Plussa-sovellus on auki. Sirutonta Plussa-korttia ei voi lukea.</string>
-    <string name="read_card_waiting_plussa">Pidä korttia puhelimen takana paikallaan…</string>
-    <string name="msg_k_card_read">K-Plussa luettu ja tallennettu</string>
-    <string name="msg_k_card_read_failed">Kortilta ei löytynyt K-Plussa-numeroa – kirjoita numero tai lue viivakoodi</string>
+    <string name="action_read_card">Lue NFC:llä</string>
     <string name="action_read_card_cancel">Lopeta lukeminen</string>
-    <string name="read_card_hint">Vapaaehtoista: pidä muovista S-Etukorttiasi kerran puhelimen takana. Sen jälkeen Etuilija toimii maksupäätteellä täsmälleen kuten korttisi.</string>
-    <string name="read_card_waiting">Pidä S-Etukorttia puhelimen takana paikallaan…</string>
-    <string name="read_card_done">Kortti on luettu. Etuilija toimii maksupäätteellä täsmälleen kuten oma korttisi.</string>
-    <string name="msg_s_card_read">S-Etukortti luettu ja tallennettu</string>
-    <string name="msg_s_card_read_no_number">Kortti luettu – kirjoita vielä korttinumero ja tallenna</string>
-    <string name="msg_s_card_read_failed">S-Etukorttia ei saatu luettua. Yritä uudelleen ja pidä kortti paikallaan.</string>
-    <string name="nfc_no_cards_title">NFC valmiina</string>
-    <string name="nfc_no_cards_desc">Lisää S-Etukortin tai K-Plussan numero, niin ostotapahtumat kirjataan tilillesi, kun näytät puhelinta kassalla.</string>
-    <string name="nfc_disabled_title">NFC on pois päältä</string>
-    <string name="nfc_disabled_desc">Laita NFC päälle, jotta maksupääte voi lukea kanta-asiakaskorttisi.</string>
-    <string name="nfc_unsupported_title">NFC-emulointi ei käytettävissä</string>
-    <string name="nfc_unsupported_desc">Tämä laite ei tue NFC-korttien emulointia. Lidl Plus -QR-koodit toimivat silti.</string>
-    <string name="action_open_nfc_settings">Avaa NFC-asetukset</string>
-
-    <!-- Card Brand Details -->
-    <string name="s_bonus_subtitle">Prisma, S-market, Alepa (NFC)</string>
-    <string name="k_plussa_subtitle">K-Citymarket, K-Supermarket (NFC)</string>
-    <string name="lidl_subtitle">QR-koodi kassan lukijalle</string>
+    <string name="read_card_waiting">Pidä korttia puhelimen takana…</string>
+    <string name="msg_k_card_read_failed">K-Plussaa ei saatu luettua. Yritä uudelleen.</string>
+    <string name="msg_s_card_read_failed">S-Etukorttia ei saatu luettua. Yritä uudelleen.</string>
 
     <!-- Card Actions & States -->
-    <string name="card_number_label">Kanta-asiakasnumero</string>
+    <string name="card_number_label">Korttinumero</string>
     <string name="card_number_a11y">Korttinumeron loppuosa %1$s</string>
-    <string name="empty_card_desc">Kirjoita numero kortin takapuolelta tai lue viivakoodi.</string>
-    <string name="action_add_card">Lisää kortti</string>
     <string name="section_add_cards">Lisää kortti</string>
     <string name="add_card_a11y">Lisää %1$s</string>
     <string name="action_more">Muut toiminnot: %1$s</string>
@@ -56,40 +41,36 @@
     <string name="btn_show_qr">Näytä QR-koodi</string>
 
     <!-- Validation -->
-    <string name="validation_valid">Korttinumero kelpaa</string>
     <plurals name="validation_digits_range">
-        <item quantity="one">%1$d numero – tarvitaan %2$d–%3$d</item>
-        <item quantity="other">%1$d numeroa – tarvitaan %2$d–%3$d</item>
+        <item quantity="one">%1$d / %2$d–%3$d numero</item>
+        <item quantity="other">%1$d / %2$d–%3$d numeroa</item>
     </plurals>
     <string name="validation_digits_exact">%1$d / %2$d numeroa</string>
     <plurals name="validation_too_long">
-        <item quantity="one">Liian pitkä – enintään %1$d numero</item>
-        <item quantity="other">Liian pitkä – enintään %1$d numeroa</item>
+        <item quantity="one">Enintään %1$d numero</item>
+        <item quantity="other">Enintään %1$d numeroa</item>
     </plurals>
-    <string name="validation_bad_prefix">Numeron pitäisi alkaa %1$s</string>
+    <string name="validation_bad_prefix">Alkaa %1$s</string>
 
-    <!-- Dialog -->
-    <string name="dialog_close">Sulje</string>
-    <string name="dialog_qr_title">Lidl Plus -kassakoodi</string>
-    <string name="dialog_qr_hint">Näytä koodi kassan lukijalle. Näyttö kirkastuu automaattisesti.</string>
+    <!-- QR Dialog -->
     <string name="qr_content_description">Lidl Plus -QR-koodi, kortin loppuosa %1$s</string>
-    <string name="qr_generate_failed">QR-koodin luonti epäonnistui</string>
+    <string name="qr_generate_failed">QR-koodia ei voitu luoda</string>
 
     <!-- Messages -->
     <string name="msg_card_saved">%1$s tallennettu</string>
     <string name="msg_card_deleted">%1$s poistettu</string>
-    <string name="msg_invalid_number">Tarkista korttinumero ennen tallennusta</string>
-    <string name="msg_lidl_not_set">Lisää ensin Lidl Plus -korttinumerosi</string>
-    <string name="msg_scan_review">Viivakoodi luettu – tarkista numero ja tallenna</string>
-    <string name="msg_scan_invalid">Viivakoodi luettu, mutta numero ei kelpaa tälle kortille</string>
-    <string name="msg_no_barcode">Luettavaa viivakoodia tai QR-koodia ei löytynyt</string>
-    <string name="msg_barcode_no_digits">Viivakoodi ei sisällä korttinumeroa</string>
-    <string name="msg_image_error">Kuvan lukeminen epäonnistui</string>
+    <string name="msg_invalid_number">Virheellinen korttinumero</string>
+    <string name="msg_lidl_not_set">Lisää Lidl Plus ensin</string>
+    <string name="msg_scan_review">Viivakoodi luettu</string>
+    <string name="msg_scan_invalid">Numero ei kelpaa tälle kortille</string>
+    <string name="msg_no_barcode">Viivakoodia ei löytynyt</string>
+    <string name="msg_barcode_no_digits">Viivakoodissa ei ole korttinumeroa</string>
+    <string name="msg_image_error">Kuvaa ei voitu lukea</string>
     <string name="msg_no_camera_app">Kamerasovellusta ei löytynyt</string>
-    <string name="msg_no_image_picker">Kuvan valintaan ei löytynyt sovellusta</string>
-    <string name="msg_ocr_review">Numero luettu kuvasta – tarkista se ja tallenna</string>
-    <string name="msg_no_number">Kuvasta ei löytynyt viivakoodia eikä korttinumeroa</string>
-    <string name="msg_ocr_downloading">Google Play -palvelut lataavat vielä tekstintunnistusta. Yritä hetken päästä uudelleen.</string>
+    <string name="msg_no_image_picker">Kuvasovellusta ei löytynyt</string>
+    <string name="msg_ocr_review">Numero luettu</string>
+    <string name="msg_no_number">Korttinumeroa ei löytynyt</string>
+    <string name="msg_ocr_downloading">Tekstintunnistus latautuu vielä. Yritä hetken päästä uudelleen.</string>
 
     <!-- Tietoja -->
     <string name="action_menu">Valikko</string>

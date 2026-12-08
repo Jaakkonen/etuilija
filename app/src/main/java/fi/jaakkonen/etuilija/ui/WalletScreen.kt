@@ -256,7 +256,6 @@ fun WalletScreen(viewModel: WalletViewModel) {
                     }
                 },
             ),
-            hasCardCapture = editor.provider == CardProvider.S_BONUS && state.hasSBonusCapture,
             snackbarHostState = snackbarHostState,
         )
     }
@@ -273,12 +272,10 @@ private fun captureUri(context: Context): Uri {
     return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", File(dir, "capture.jpg"))
 }
 
-private fun openNfcSettings(context: Context, preferredAction: String? = null) {
-    val actions = listOfNotNull(preferredAction, Settings.ACTION_NFC_SETTINGS, Settings.ACTION_WIRELESS_SETTINGS)
-    val intents = actions.map(::Intent)
-    for (intent in intents) {
+private fun openNfcSettings(context: Context) {
+    for (action in listOf(Settings.ACTION_NFC_SETTINGS, Settings.ACTION_WIRELESS_SETTINGS)) {
         try {
-            context.startActivity(intent)
+            context.startActivity(Intent(action))
             return
         } catch (e: ActivityNotFoundException) {
             // try next

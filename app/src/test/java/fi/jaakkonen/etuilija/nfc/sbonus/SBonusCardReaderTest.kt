@@ -11,13 +11,9 @@ import org.junit.Test
 class SBonusCardReaderTest {
 
     @Test
-    fun readsSelectProcessingOptionsAndEveryRecordOfTheBonusApplication() {
+    fun readsCardNumberFromBonusApplication() {
         val card = FakeSEtukortti()
-        val capture = SBonusCardReader.read(card)!!
-        assertEquals("6F188407A0000003790000A50D5005424F4E55539F38039F1A029000", capture.select.toHex())
-        assertEquals("80060080100102009000", capture.processingOptions?.toHex())
-        assertEquals(setOf(RecordAddress(2, 1), RecordAddress(2, 2)), capture.records.keys)
-        assertEquals(FakeSEtukortti.NUMBER, capture.cardNumber)
+        assertEquals(FakeSEtukortti.NUMBER, SBonusCardReader.read(card))
         // The PDOL asked for the terminal country code: Finland is sent.
         assertTrue(card.commands.contains("80A80000048302024600"))
         // Only the bonus application is selected, never a payment application.
@@ -26,15 +22,15 @@ class SBonusCardReaderTest {
 
     @Test
     fun cardThatRefusesProcessingOptionsIsStillRead() {
-        val capture = SBonusCardReader.read(FakeSEtukortti(processingOptions = null))!!
-        assertNull(capture.processingOptions)
-        assertEquals(FakeSEtukortti.NUMBER, capture.cardNumber)
+        assertEquals(FakeSEtukortti.NUMBER, SBonusCardReader.read(FakeSEtukortti(processingOptions = null)))
     }
 
     @Test
-    fun otherCardsAndEmptyCardsAreRejected() {
+    fun otherCardsEmptyCardsAndNonDigitNumbersAreRejected() {
         assertNull(SBonusCardReader.read { "6A82".hexToBytes() })
         assertNull(SBonusCardReader.read(FakeSEtukortti(records = emptyMap())))
+        assertNull(SBonusCardReader.read(FakeSEtukortti(records = mapOf((1 to 1) to "7003DF66009000"))))
+        assertNull(SBonusCardReader.read(FakeSEtukortti(records = mapOf((1 to 1) to "7004DF6602AB129000"))))
     }
 
     @Test
@@ -50,6 +46,6 @@ class SBonusCardReaderTest {
                 else -> "6A83"
             }.hexToBytes()
         }
-        assertEquals(FakeSEtukortti.NUMBER, SBonusCardReader.read(card)?.cardNumber)
+        assertEquals(FakeSEtukortti.NUMBER, SBonusCardReader.read(card))
     }
 }

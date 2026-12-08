@@ -1,55 +1,40 @@
 <resources>
     <string name="app_name" translatable="false">Etuilija</string>
-    <string name="hce_service_desc">Etuilija loyalty cards (S-Etukortti &amp; K-Plussa)</string>
-    <string name="aid_group_desc">Etuilija Loyalty Cards</string>
-    <string name="tile_lidl_qr">Lidl Plus QR</string>
+    <string name="hce_service_desc">S-Etukortti &amp; K-Plussa</string>
+    <string name="aid_group_desc">Loyalty cards</string>
+    <string name="tile_lidl_qr" translatable="false">Lidl Plus</string>
     <string name="tile_show_qr">Show QR</string>
     <string name="tile_not_set">Not set</string>
 
     <!-- NFC status -->
-    <string name="hce_active_title">NFC cards active</string>
-    <string name="hce_active_desc">Hold your phone to the card reader at checkout with the screen on. No need to open the app; Google Wallet stays your payment card.</string>
+    <string name="nfc_ready_title">NFC ready</string>
+    <string name="hce_active_desc">Hold your phone to the reader with the screen on.</string>
+    <string name="nfc_no_cards_desc">Add S-Etukortti or K-Plussa to tap at checkout.</string>
+    <string name="nfc_disabled_title">NFC is off</string>
+    <string name="nfc_disabled_desc">Turn on NFC to tap your cards at checkout.</string>
+    <string name="nfc_unsupported_title">NFC not supported</string>
+    <string name="nfc_unsupported_desc">This phone doesn\'t support contactless cards. Lidl Plus still works.</string>
+    <string name="action_open_nfc_settings">NFC settings</string>
+
+    <!-- NFC card reading -->
     <string name="msg_s_bonus_read">S-Etukortti read</string>
     <string name="msg_k_plussa_read">K-Plussa read</string>
-    <string name="action_read_card">Read from my S-Etukortti (NFC)</string>
-    <string name="action_read_card_plussa">Read from my Plussa card (NFC)</string>
-    <string name="read_card_hint_plussa">Hold a contactless card that carries your K-Plussa, or a phone with the Plussa app open, against the back of this phone. Plain Plussa cards without a chip cannot be read.</string>
-    <string name="read_card_waiting_plussa">Hold the card flat against the back of the phone and keep it still…</string>
-    <string name="msg_k_card_read">K-Plussa read and saved</string>
-    <string name="msg_k_card_read_failed">No K-Plussa number found on that card – type the number or scan the barcode instead</string>
+    <string name="action_read_card">Read with NFC</string>
     <string name="action_read_card_cancel">Stop reading</string>
-    <string name="read_card_hint">Optional: hold your plastic S-Etukortti against the back of the phone once. Etuilija then answers the checkout terminal exactly like your card.</string>
-    <string name="read_card_waiting">Hold your S-Etukortti flat against the back of the phone and keep it still…</string>
-    <string name="read_card_done">Your card has been read. Etuilija answers the terminal exactly like it.</string>
-    <string name="msg_s_card_read">S-Etukortti read and saved</string>
-    <string name="msg_s_card_read_no_number">Card read – now type the card number and save</string>
-    <string name="msg_s_card_read_failed">That did not look like an S-Etukortti – try again and hold the card still</string>
-    <string name="nfc_no_cards_title">NFC ready</string>
-    <string name="nfc_no_cards_desc">Add your S-Etukortti or K-Plussa number to register purchases by tapping your phone at checkout.</string>
-    <string name="nfc_disabled_title">NFC is turned off</string>
-    <string name="nfc_disabled_desc">Turn on NFC so checkout terminals can read your loyalty cards.</string>
-    <string name="nfc_unsupported_title">NFC emulation not available</string>
-    <string name="nfc_unsupported_desc">This device can\'t emulate NFC cards. Lidl Plus QR codes still work.</string>
-    <string name="action_open_nfc_settings">Open NFC settings</string>
+    <string name="read_card_waiting">Hold the card against the back of your phone…</string>
+    <string name="msg_k_card_read_failed">Couldn\'t read K-Plussa. Try again.</string>
+    <string name="msg_s_card_read_failed">Couldn\'t read S-Etukortti. Try again.</string>
 
     <!-- Card Brand Details -->
-    <string name="s_bonus_title" translatable="false">S-Etukortti</string>
-    <string name="s_bonus_subtitle">Prisma, S-market, Alepa (NFC)</string>
     <string name="s_bonus_placeholder" translatable="false">6004 07xx xxxx xxxx x</string>
 
-    <string name="k_plussa_title" translatable="false">K-Plussa</string>
-    <string name="k_plussa_subtitle">K-Citymarket, K-Supermarket (NFC)</string>
     <string name="k_plussa_placeholder" translatable="false">7032 xxxx xxxx xxxx</string>
 
-    <string name="lidl_title" translatable="false">Lidl Plus</string>
-    <string name="lidl_subtitle">QR code for the checkout scanner</string>
     <string name="lidl_number_placeholder" translatable="false">77xx xxxx xxxx xxxx xx</string>
 
     <!-- Card Actions & States -->
-    <string name="card_number_label">Loyalty card number</string>
+    <string name="card_number_label">Card number</string>
     <string name="card_number_a11y">Card number ending in %1$s</string>
-    <string name="empty_card_desc">Type the number from the back of your card or scan its barcode.</string>
-    <string name="action_add_card">Add card</string>
     <string name="section_add_cards">Add a card</string>
     <string name="add_card_a11y">Add %1$s</string>
     <string name="action_more">More actions for %1$s</string>
@@ -65,41 +50,36 @@
     <string name="btn_show_qr">Show QR code</string>
 
     <!-- Validation -->
-    <string name="validation_valid">Valid card number</string>
-    <!-- Quantity is the number of digits typed. -->
     <plurals name="validation_digits_range">
-        <item quantity="one">%1$d digit – %2$d–%3$d expected</item>
-        <item quantity="other">%1$d digits – %2$d–%3$d expected</item>
+        <item quantity="one">%1$d / %2$d–%3$d digit</item>
+        <item quantity="other">%1$d / %2$d–%3$d digits</item>
     </plurals>
     <string name="validation_digits_exact">%1$d / %2$d digits</string>
     <plurals name="validation_too_long">
-        <item quantity="one">Too long – at most %1$d digit</item>
-        <item quantity="other">Too long – at most %1$d digits</item>
+        <item quantity="one">At most %1$d digit</item>
+        <item quantity="other">At most %1$d digits</item>
     </plurals>
-    <string name="validation_bad_prefix">Should start with %1$s</string>
+    <string name="validation_bad_prefix">Starts with %1$s</string>
 
-    <!-- Dialog -->
-    <string name="dialog_close">Close</string>
-    <string name="dialog_qr_title">Lidl Plus checkout QR</string>
-    <string name="dialog_qr_hint">Hold near the checkout scanner. Screen brightness is boosted automatically.</string>
+    <!-- QR Dialog -->
     <string name="qr_content_description">Lidl Plus QR code for card ending in %1$s</string>
-    <string name="qr_generate_failed">Failed to generate QR code</string>
+    <string name="qr_generate_failed">Couldn\'t generate QR code</string>
 
     <!-- Messages -->
     <string name="msg_card_saved">%1$s saved</string>
     <string name="msg_card_deleted">%1$s removed</string>
-    <string name="msg_invalid_number">Check the card number before saving</string>
-    <string name="msg_lidl_not_set">Add your Lidl Plus card number first</string>
-    <string name="msg_scan_review">Barcode scanned – check the number and save</string>
-    <string name="msg_scan_invalid">Barcode scanned, but it doesn\'t look like a valid number for this card</string>
-    <string name="msg_no_barcode">No readable barcode or QR code found</string>
-    <string name="msg_barcode_no_digits">The barcode doesn\'t contain a card number</string>
-    <string name="msg_image_error">Couldn\'t read the image</string>
-    <string name="msg_no_camera_app">No camera app available</string>
-    <string name="msg_no_image_picker">No image picker available</string>
-    <string name="msg_ocr_review">Number read from the image – check it and save</string>
-    <string name="msg_no_number">No barcode or card number found in the image</string>
-    <string name="msg_ocr_downloading">Text recognition is still downloading via Google Play services – try again in a moment</string>
+    <string name="msg_invalid_number">Invalid card number</string>
+    <string name="msg_lidl_not_set">Add Lidl Plus first</string>
+    <string name="msg_scan_review">Barcode scanned</string>
+    <string name="msg_scan_invalid">Doesn\'t look like a valid card number</string>
+    <string name="msg_no_barcode">No barcode found</string>
+    <string name="msg_barcode_no_digits">No card number in barcode</string>
+    <string name="msg_image_error">Couldn\'t read image</string>
+    <string name="msg_no_camera_app">No camera app found</string>
+    <string name="msg_no_image_picker">No photos app found</string>
+    <string name="msg_ocr_review">Number read</string>
+    <string name="msg_no_number">No card number found</string>
+    <string name="msg_ocr_downloading">Text recognition is still downloading. Try again in a moment.</string>
 
     <!-- About -->
     <string name="action_menu">More options</string>
@@ -107,5 +87,6 @@
     <string name="action_close">Close</string>
     <string name="action_back">Back</string>
     <string name="about_version">Version %1$s</string>
+    <string name="about_copyright" translatable="false">© 2026 Jaakko Sirén</string>
     <string name="about_licenses">Open source licenses</string>
 </resources>

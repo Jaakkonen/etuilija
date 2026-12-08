@@ -6,8 +6,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -31,6 +29,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.google.zxing.common.BitMatrix
 import fi.jaakkonen.etuilija.R
 import fi.jaakkonen.etuilija.barcode.QrEncoder
+import fi.jaakkonen.etuilija.card.CardProvider
 
 @Composable
 fun LidlQrDialog(cardNumber: String, onDismiss: () -> Unit) {
@@ -46,24 +45,13 @@ fun LidlQrDialog(cardNumber: String, onDismiss: () -> Unit) {
                 .widthIn(max = 480.dp),
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(R.string.dialog_qr_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier
-                            .weight(1f)
-                            .semantics { heading() },
-                    )
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.dialog_close))
-                    }
-                }
                 Text(
-                    stringResource(R.string.dialog_qr_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.fillMaxWidth(),
+                    CardProvider.LIDL_PLUS.displayName,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { heading() },
                 )
                 Spacer(Modifier.height(16.dp))
 
@@ -104,7 +92,7 @@ fun LidlQrDialog(cardNumber: String, onDismiss: () -> Unit) {
                 )
                 Spacer(Modifier.height(16.dp))
                 Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.dialog_close), fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.action_close), fontWeight = FontWeight.SemiBold)
                 }
             }
         }

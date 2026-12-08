@@ -13,7 +13,6 @@ import fi.jaakkonen.etuilija.data.LoyaltyCardRepository
 import fi.jaakkonen.etuilija.hce.terminalReadMessage
 import fi.jaakkonen.etuilija.nfc.NfcStatus
 import fi.jaakkonen.etuilija.nfc.PhysicalCard
-import fi.jaakkonen.etuilija.nfc.sbonus.SBonusCapture
 import fi.jaakkonen.etuilija.scan.ImageScanner
 import fi.jaakkonen.etuilija.scan.ScanResult
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,10 +32,10 @@ class WalletViewModel(
 
     private var nextMessageId = 0L
 
-    /** The last removed card, kept for undo with anything read from it. */
+    /** The last removed card, kept for undo. */
     private var lastRemoved: RemovedCard? = null
 
-    private class RemovedCard(val provider: CardProvider, val number: String, val capture: SBonusCapture?)
+    private class RemovedCard(val provider: CardProvider, val number: String)
 
     init {
         reloadCards()
@@ -74,33 +73,12 @@ class WalletViewModel(
     /** Called with what was read from a tapped card, or null if it could not be read. */
     fun onCardTapped(card: PhysicalCard?) {
         val provider = _state.value.cardReadRequest ?: return
-        when {
-            card?.provider != provider -> showCardReadFailed(provider)
-            card is PhysicalCard.Plussa -> onPlussaCardRead(card.number)
-            card is PhysicalCard.SBonus -> onSBonusCardRead(card.capture)
+        if (card?.provider != provider || !CardNumbers.isValid(provider, card.number)) {
+            return showCardReadFailed(provider)
         }
-    }
-
-    private fun onPlussaCardRead(number: String) {
-        if (!CardNumbers.isValid(CardProvider.K_PLUSSA, number)) return showCardReadFailed(CardProvider.K_PLUSSA)
-        repository.saveCardNumber(CardProvider.K_PLUSSA, number)
+        repository.saveCardNumber(provider, card.number)
         closeEditorAndReload()
-        showMessage(R.string.msg_k_card_read, kind = MessageKind.SUCCESS)
-    }
-
-    private fun onSBonusCardRead(capture: SBonusCapture) {
-        repository.saveSBonusCapture(capture)
-        val number = capture.cardNumber?.takeIf { CardNumbers.isValid(CardProvider.S_BONUS, it) }
-        if (number != null) {
-            // The card itself is the best source for the number: store it right away.
-            repository.saveCardNumber(CardProvider.S_BONUS, number)
-            closeEditorAndReload()
-            showMessage(R.string.msg_s_card_read, kind = MessageKind.SUCCESS)
-        } else {
-            cancelCardRead()
-            reloadCards()
-            showMessage(R.string.msg_s_card_read_no_number, kind = MessageKind.SUCCESS)
-        }
+        showMessage(R.string.msg_card_saved, listOf(provider.displayName), MessageKind.SUCCESS)
     }
 
     /** The request stays open, so the user can try again. */
@@ -114,7 +92,7 @@ class WalletViewModel(
     fun delete(provider: CardProvider) {
         val number = _state.value.card(provider).number
         if (number.isEmpty()) return
-        lastRemoved = RemovedCard(provider, number, repository.sBonusCapture().takeIf { provider == CardProvider.S_BONUS })
+        lastRemoved = RemovedCard(provider, number)
         repository.removeCard(provider)
         _state.update {
             it.copy(
@@ -129,7 +107,6 @@ class WalletViewModel(
     fun undoDelete() {
         val removed = lastRemoved ?: return
         lastRemoved = null
-        removed.capture?.let(repository::saveSBonusCapture)
         repository.saveCardNumber(removed.provider, removed.number)
         reloadCards()
     }
@@ -247,10 +224,7 @@ class WalletViewModel(
 
     /** Takes the stored cards as they are now; the repository may have changed more than was asked. */
     private fun reloadCards() = _state.update { s ->
-        s.copy(
-            cards = repository.cardOrder().map { SavedCard(it, repository.cardNumber(it)) },
-            hasSBonusCapture = repository.sBonusCapture() != null,
-        )
+        s.copy(cards = repository.cardOrder().map { SavedCard(it, repository.cardNumber(it)) })
     }
 
     private fun closeEditorAndReload() {

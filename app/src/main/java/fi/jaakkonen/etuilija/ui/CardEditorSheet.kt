@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -39,8 +40,8 @@ data class EditorActions(
     val onScanCamera: (() -> Unit)?,
     val onScanGallery: () -> Unit,
     /** Reads the physical card over NFC; null where that is not available. */
-    val onReadCard: (() -> Unit)? = null,
-    val onCancelReadCard: () -> Unit = {},
+    val onReadCard: (() -> Unit)?,
+    val onCancelReadCard: () -> Unit,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -48,8 +49,6 @@ data class EditorActions(
 fun CardEditorSheet(
     editor: CardEditor,
     actions: EditorActions,
-    /** The emulation replays what was read from this card. */
-    hasCardCapture: Boolean,
     snackbarHostState: SnackbarHostState,
 ) {
     val branding = remember(editor.provider) { editor.provider.branding() }
@@ -93,19 +92,15 @@ fun CardEditorSheet(
                 .padding(bottom = 24.dp),
         ) {
             Text(
-                stringResource(branding.title),
+                editor.provider.displayName,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.semantics { heading() },
             )
-            Text(
-                stringResource(R.string.empty_card_desc),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(16.dp))
 
-            OutlinedTextField(
+            val supporting = validationMessage(editor.provider, validation, draft)
+            TextField(
                 value = draft,
                 onValueChange = actions.onDraftChange,
                 label = { Text(stringResource(R.string.card_number_label)) },
@@ -116,7 +111,7 @@ fun CardEditorSheet(
                 keyboardActions = KeyboardActions(onDone = { save() }),
                 singleLine = true,
                 isError = showError,
-                supportingText = { Text(validationMessage(editor.provider, validation, draft)) },
+                supportingText = supporting?.let { msg -> { Text(msg) } },
                 trailingIcon = {
                     when {
                         editor.isScanning -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
@@ -126,13 +121,22 @@ fun CardEditorSheet(
                     }
                 },
                 shape = RoundedCornerShape(14.dp),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    errorContainerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f),
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    errorIndicatorColor = Color.Transparent,
+                    disabledIndicatorColor = Color.Transparent,
+                ),
                 modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
             )
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 actions.onScanCamera?.let { scan ->
-                    OutlinedButton(
+                    FilledTonalButton(
                         onClick = scan,
                         enabled = !editor.isScanning,
                         shape = RoundedCornerShape(14.dp),
@@ -143,7 +147,7 @@ fun CardEditorSheet(
                         Text(stringResource(R.string.action_scan_camera), maxLines = 1)
                     }
                 }
-                OutlinedButton(
+                FilledTonalButton(
                     onClick = actions.onScanGallery,
                     enabled = !editor.isScanning,
                     shape = RoundedCornerShape(14.dp),
@@ -156,9 +160,8 @@ fun CardEditorSheet(
             }
 
             actions.onReadCard?.let { readCard ->
-                val plussa = editor.provider == CardProvider.K_PLUSSA
                 Spacer(Modifier.height(12.dp))
-                OutlinedButton(
+                FilledTonalButton(
                     onClick = if (editor.isReadingCard) actions.onCancelReadCard else readCard,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
@@ -171,29 +174,19 @@ fun CardEditorSheet(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         stringResource(
-                            when {
-                                editor.isReadingCard -> R.string.action_read_card_cancel
-                                plussa -> R.string.action_read_card_plussa
-                                else -> R.string.action_read_card
-                            }
+                            if (editor.isReadingCard) R.string.action_read_card_cancel else R.string.action_read_card
                         ),
                         maxLines = 1,
                     )
                 }
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    stringResource(
-                        when {
-                            plussa && editor.isReadingCard -> R.string.read_card_waiting_plussa
-                            plussa -> R.string.read_card_hint_plussa
-                            editor.isReadingCard -> R.string.read_card_waiting
-                            hasCardCapture -> R.string.read_card_done
-                            else -> R.string.read_card_hint
-                        }
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (editor.isReadingCard) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        stringResource(R.string.read_card_waiting),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
 
             Spacer(Modifier.height(24.dp))
@@ -215,10 +208,10 @@ fun CardEditorSheet(
 }
 
 @Composable
-private fun validationMessage(provider: CardProvider, validation: CardValidation, draft: String): String {
+private fun validationMessage(provider: CardProvider, validation: CardValidation, draft: String): String? {
     val range = provider.lengthRange
     return when (validation) {
-        CardValidation.VALID -> stringResource(R.string.validation_valid)
+        CardValidation.VALID -> null
         CardValidation.INVALID_PREFIX -> stringResource(R.string.validation_bad_prefix, provider.acceptedPrefixes.joinToString(" / "))
         CardValidation.TOO_LONG -> pluralStringResource(R.plurals.validation_too_long, range.last, range.last)
         CardValidation.TOO_SHORT, CardValidation.EMPTY ->

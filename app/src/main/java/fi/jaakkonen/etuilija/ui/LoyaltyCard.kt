@@ -4,7 +4,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
@@ -47,18 +46,12 @@ private val OnCardMuted = Color.White.copy(alpha = 0.72f)
 @Composable
 fun LoyaltyCard(card: SavedCard, actions: CardActions, modifier: Modifier = Modifier) {
     val branding = remember(card.provider) { card.provider.branding() }
-    val title = stringResource(branding.title)
+    val title = card.provider.displayName
     val moveUpLabel = stringResource(R.string.action_move_up)
     val moveDownLabel = stringResource(R.string.action_move_down)
-    val showQr = actions.onShowQr.takeIf { card.isConfigured }
+    val showQr = actions.onShowQr
     val primaryAction = showQr ?: actions.onStartEdit
-    val primaryLabel = stringResource(
-        when {
-            showQr != null -> R.string.btn_show_qr
-            card.isConfigured -> R.string.action_edit
-            else -> R.string.action_add_card
-        }
-    )
+    val primaryLabel = stringResource(if (showQr != null) R.string.btn_show_qr else R.string.action_edit)
 
     Box(
         modifier
@@ -78,28 +71,21 @@ fun LoyaltyCard(card: SavedCard, actions: CardActions, modifier: Modifier = Modi
         propagateMinConstraints = true,
     ) {
         CardDecoration(branding.accent, Modifier.matchParentSize())
-        Column(Modifier.fillMaxWidth().padding(start = 22.dp, end = 8.dp, top = 10.dp, bottom = 20.dp)) {
-            Row(verticalAlignment = Alignment.Top) {
-                Column(Modifier.weight(1f).padding(top = 10.dp)) {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = OnCard,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                    Text(stringResource(branding.subtitle), style = MaterialTheme.typography.bodySmall, color = OnCardMuted)
-                }
-                Icon(branding.icon, contentDescription = null, tint = branding.accent, modifier = Modifier.padding(top = 12.dp).size(26.dp))
-                CardOverflowMenu(card, title, actions)
+        Column(Modifier.fillMaxWidth().padding(start = 22.dp, end = 8.dp, top = 12.dp, bottom = 20.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = OnCard,
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                )
+                Icon(branding.icon, contentDescription = null, tint = branding.accent, modifier = Modifier.size(26.dp))
+                CardOverflowMenu(title, actions)
             }
             Spacer(Modifier.weight(1f))
-            Column(Modifier.padding(end = 14.dp)) {
-                if (showQr != null) {
-                    ShowQrPill(branding)
-                    Spacer(Modifier.height(14.dp))
-                }
-                if (card.isConfigured) CardNumber(card.number)
+            Box(Modifier.padding(end = 14.dp)) {
+                CardNumber(card.number)
             }
         }
     }
@@ -139,35 +125,18 @@ private fun CardNumber(number: String) {
 }
 
 @Composable
-private fun ShowQrPill(branding: CardBranding) {
-    Row(
-        Modifier
-            .clip(CircleShape)
-            .background(branding.accent)
-            .padding(start = 12.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(branding.icon, contentDescription = null, tint = branding.onAccent, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(stringResource(R.string.btn_show_qr), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = branding.onAccent)
-    }
-}
-
-@Composable
-private fun CardOverflowMenu(card: SavedCard, title: String, actions: CardActions) {
+private fun CardOverflowMenu(title: String, actions: CardActions) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }) {
             Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.action_more, title), tint = OnCardMuted)
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            if (card.isConfigured) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.action_edit)) },
-                    leadingIcon = { Icon(Icons.Outlined.Edit, null) },
-                    onClick = { expanded = false; actions.onStartEdit() },
-                )
-            }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.action_edit)) },
+                leadingIcon = { Icon(Icons.Outlined.Edit, null) },
+                onClick = { expanded = false; actions.onStartEdit() },
+            )
             actions.onMoveUp?.let { move ->
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_move_up)) },
@@ -182,14 +151,12 @@ private fun CardOverflowMenu(card: SavedCard, title: String, actions: CardAction
                     onClick = { expanded = false; move() },
                 )
             }
-            if (card.isConfigured) {
-                HorizontalDivider()
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) },
-                    leadingIcon = { Icon(Icons.Outlined.Delete, null, tint = MaterialTheme.colorScheme.error) },
-                    onClick = { expanded = false; actions.onDelete() },
-                )
-            }
+            HorizontalDivider()
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) },
+                leadingIcon = { Icon(Icons.Outlined.Delete, null, tint = MaterialTheme.colorScheme.error) },
+                onClick = { expanded = false; actions.onDelete() },
+            )
         }
     }
 }

@@ -72,6 +72,10 @@ fun AboutDialog(onDismiss: () -> Unit, onShowLicenses: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.about_version, version))
                 Text(
+                    stringResource(R.string.about_copyright),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
                     text = REPO_URL.removePrefix("https://"),
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.clickable { runCatching { uriHandler.openUri(REPO_URL) } },

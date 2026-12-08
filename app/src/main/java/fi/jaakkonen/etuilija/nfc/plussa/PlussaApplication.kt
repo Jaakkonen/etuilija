@@ -11,8 +11,7 @@ import fi.jaakkonen.etuilija.nfc.apdu.hexToBytes
  * terminals that select it by name.
  */
 object PlussaApplication {
-    /** Both forms are registered for card emulation; terminals select by this prefix. */
-    const val AID = "A0000007090100"
+    /** Terminals select by this prefix; the full AID is registered too, see apduservice.xml. */
     const val AID_PREFIX = "A00000070901"
 
     const val FCI = "6F188406A00000070901A50EBF0C0BDF4A089000"
