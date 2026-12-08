@@ -1,6 +1,6 @@
 # Etuilija
 
-Etuilija is unified app bringing Finnish grocery store loyalty cards under one snappy app.
+Etuilija is an open source Android app that brings Finnish grocery store loyalty cards together in one fast app.
 
 - **K-Plussa** - Read your loyalty card without opening the app before paying
 - **S-Etukortti** - Read your loyalty card without opening the app before paying
@@ -18,11 +18,30 @@ Touch and hold a card, then drag it to reorder the wallet. Move up and Move down
   <img src="docs/screenshots/qr.png" width="30%" alt="Lidl Plus QR code">
 </p>
 
+## Privacy
+
+Etuilija has no internet permission, no accounts, no ads and no analytics. Card numbers stay on the phone. See the [privacy policy](PRIVACY.md).
+
 ## Build
+
+Requires JDK 17 and the Android SDK (platform 36).
 
 ```sh
 ./gradlew test             # unit and property tests
-./gradlew assembleRelease  # app/build/outputs/apk/release/
+./gradlew assembleRelease  # APK: app/build/outputs/apk/release/
+./gradlew bundleRelease    # Play Store bundle: app/build/outputs/bundle/release/
 ```
 
-Pre-built APKs can be found from Github [Releases](https://github.com/Jaakkonen/etuilija/releases).
+Release builds are signed with the key in `signing/keystore.properties`, or with the key named by the `ETUILIJA_KEYSTORE*` environment variables (see `app/build.gradle.kts`). When neither is set, they fall back to the debug key.
+
+Pre-built APKs are on GitHub [Releases](https://github.com/Jaakkonen/etuilija/releases). Play Store listing texts and graphics are in [`fastlane/metadata/android`](fastlane/metadata/android).
+
+## Contributing
+
+Issues and pull requests are welcome. Please run `./gradlew test` before sending a change. If you add or change user-visible text, update both `values/strings.xml` and `values-fi/strings.xml`.
+
+## License
+
+Copyright 2026 Jaakko Sirén. Licensed under the [Apache License 2.0](LICENSE).
+
+Etuilija is an independent project. It is not affiliated with, endorsed by or sponsored by SOK / S-Group, Kesko or Lidl. S-Etukortti, K-Plussa and Lidl Plus are trademarks of their respective owners.

@@ -78,5 +78,6 @@
     <string name="action_close">Sulje</string>
     <string name="action_back">Takaisin</string>
     <string name="about_version">Versio %1$s</string>
+    <string name="about_license">Vapaa ohjelmisto Apache 2.0 -lisenssillä</string>
     <string name="about_licenses">Avoimen lähdekoodin lisenssit</string>
 </resources>

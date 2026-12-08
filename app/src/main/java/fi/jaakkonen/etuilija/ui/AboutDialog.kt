@@ -72,7 +72,7 @@ fun AboutDialog(onDismiss: () -> Unit, onShowLicenses: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.about_version, version))
                 Text(
-                    stringResource(R.string.about_copyright),
+                    stringResource(R.string.about_copyright) + "\n" + stringResource(R.string.about_license),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
