@@ -6,7 +6,7 @@ This is the maintainer's checklist for the Play Console. The store listing texts
 
 - App name: *Etuilija – Loyalty Cards*. Default language: English (United States).
 - App or game: App. Free.
-- A personal developer account created after November 2023 must run a **closed test with at least 12 testers for 14 days** before it can apply for production access. Start this first, because it sets the timeline.
+- A personal developer account created after 13 November 2023 must run a **closed test with at least 12 testers for 14 days** before it can apply for production access. What counts is the date the Play developer account was created, not the Google account's age. An older developer account can publish straight away.
 
 ## 2. App signing: reuse the GitHub release key
 
@@ -50,16 +50,7 @@ Bump `versionCode` in `app/build.gradle.kts` for every upload. Play rejects a co
 
 ### Data safety
 
-Etuilija sends nothing off the phone itself: it has no `INTERNET` permission, and card numbers leave the phone only over NFC or as a QR code on screen. But the [ML Kit text recognition](https://developers.google.com/ml-kit/android-data-disclosure) it uses, delivered through Play services, collects diagnostics for Google. Google leaves it to the developer to decide how to declare this. The conservative answer, which matches PRIVACY.md:
-
-- Does the app collect or share user data? **Yes**
-- Is all data encrypted in transit? **Yes** (ML Kit uses HTTPS)
-- Can users request deletion? **No**. There is no account, and the data is ML Kit's diagnostics.
-- Data types, all **collected, not shared, not processed ephemerally, not optional**, purpose **Analytics**:
-  - App info and performance → *Diagnostics* and *Other app performance data*
-  - Device or other IDs
-
-If the OCR fallback is ever removed, the answer becomes *No data collected*.
+Answer **No data collected**. Etuilija has no `INTERNET` permission, and card numbers leave the phone only over NFC or as a QR code on screen. The text recognition model runs inside Google Play services. Its [diagnostics](https://developers.google.com/ml-kit/android-data-disclosure) come from the platform, not from the app, and Google leaves it to the developer to decide how to declare them. PRIVACY.md still mentions them for transparency.
 
 ## 5. Store listing
 
