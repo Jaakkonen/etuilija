@@ -1,5 +1,7 @@
 # Etuilija
 
+![Etuilija: S-Etukortti, K-Plussa & Lidl Plus in one quick wallet](fastlane/metadata/android/en-US/images/featureGraphic.png)
+
 Etuilija is an open source Android app that brings Finnish grocery store loyalty cards together in one fast app.
 
 - **K-Plussa** - Read your loyalty card without opening the app before paying
