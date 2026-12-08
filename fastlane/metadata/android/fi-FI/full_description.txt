@@ -1,0 +1,21 @@
+Etuilija kokoaa ruokakauppojen kanta-asiakaskortit yhteen nopeaan sovellukseen.
+
+<b>Näytä maksupäätteelle avaamatta sovellusta</b>
+• S-Etukortti ja K-Plussa: pidä puhelinta maksupäätteen lukijalla näyttö päällä. Etuilija vastaa lukijalle taustalla Google Lompakon rinnalla, joten mitään ei tarvitse avata ensin.
+• Lidl Plus: kassan QR-koodi näkyy hetkessä sovelluksesta tai suoraan pika-asetusten ruudusta.
+
+<b>Lisää kortit haluamallasi tavalla</b>
+• Näytä fyysistä S-Etukorttia tai K-Plussa-korttia puhelimen takaosaan
+• Skannaa viivakoodi tai QR-koodi kameralla
+• Valitse kuvakaappaus tai valokuva, ja Etuilija lukee koodin tai numeron
+
+<b>Yksinkertainen ja yksityinen</b>
+• Sovelluksella ei ole internet-oikeutta. Korttinumerosi pysyvät puhelimessasi.
+• Ei mainoksia, ei seurantaa, ei tiliä
+• Suomeksi ja englanniksi
+• Järjestä kortit vetämällä
+• Avointa lähdekoodia Apache License 2.0 -lisenssillä: https://github.com/Jaakkonen/etuilija
+
+Korttien näyttäminen maksupäätteelle vaatii NFC:n ja kortin emuloinnin (HCE) tuen. Lidl Plus toimii kaikilla puhelimilla.
+
+Etuilija on itsenäinen sovellus, eikä se ole SOK:n / S-ryhmän, Keskon tai Lidlin tekemä, hyväksymä tai sponsoroima. S-Etukortti, K-Plussa ja Lidl Plus ovat omistajiensa tavaramerkkejä.

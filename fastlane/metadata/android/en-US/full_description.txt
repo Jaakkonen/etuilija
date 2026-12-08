@@ -1,0 +1,21 @@
+Etuilija keeps your Finnish grocery loyalty cards in one fast app.
+
+<b>Tap at checkout without opening the app</b>
+• S-Etukortti and K-Plussa: hold your phone to the card reader with the screen on. Etuilija answers the reader in the background, alongside Google Wallet, so you don't have to open anything first.
+• Lidl Plus: show the checkout QR code in a second, from the app or straight from a Quick Settings tile.
+
+<b>Add cards your way</b>
+• Tap your physical S-Etukortti or K-Plussa card on the back of the phone
+• Scan the barcode or QR code with the camera
+• Pick a screenshot or photo, and Etuilija reads the code or the number
+
+<b>Simple and private</b>
+• The app has no internet permission. Your card numbers stay on your phone.
+• No ads, no tracking, no account
+• In Finnish and English
+• Drag cards to put them in your own order
+• Open source under the Apache License 2.0: https://github.com/Jaakkonen/etuilija
+
+Requires NFC with card emulation (HCE) for tapping. Lidl Plus works on any phone.
+
+Etuilija is an independent app. It is not affiliated with, endorsed by or sponsored by SOK / S-Group, Kesko or Lidl. S-Etukortti, K-Plussa and Lidl Plus are trademarks of their respective owners.
