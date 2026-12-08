@@ -21,13 +21,12 @@ val releaseStoreFile = signingValue("storeFile", "ETUILIJA_KEYSTORE")?.let { sig
 
 android {
     namespace = "fi.jaakkonen.etuilija"
-    compileSdk = 35
-    buildToolsVersion = "34.0.0"
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "fi.jaakkonen.etuilija"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 12
         versionName = "1.9.0"
 
