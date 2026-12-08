@@ -5,7 +5,6 @@ import android.media.AudioAttributes
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -23,16 +22,9 @@ import fi.jaakkonen.etuilija.card.CardProvider
 class TerminalReadFeedback(private val context: Context) {
 
     private val handler = Handler(Looper.getMainLooper())
-    private var lastProvider: CardProvider? = null
-    private var lastAt = 0L
 
     /** Safe to call while answering an APDU: the work is posted so the reply is not held up. */
     fun onTerminalRead(provider: CardProvider) {
-        // A terminal may restart the conversation several times during one tap.
-        val now = SystemClock.elapsedRealtime()
-        if (provider == lastProvider && now - lastAt < REPEAT_WINDOW_MS) return
-        lastProvider = provider
-        lastAt = now
         handler.post {
             try {
                 vibrate()
@@ -70,7 +62,6 @@ class TerminalReadFeedback(private val context: Context) {
 
     private companion object {
         const val TAG = "EtuilijaTerminalRead"
-        const val REPEAT_WINDOW_MS = 4_000L
 
         /** Two short pulses: wait, buzz, pause, buzz (milliseconds). */
         val PATTERN = longArrayOf(0, 35, 70, 35)

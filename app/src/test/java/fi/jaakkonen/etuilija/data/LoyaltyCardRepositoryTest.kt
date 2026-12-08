@@ -26,13 +26,6 @@ class LoyaltyCardRepositoryTest {
         CardProvider.entries.forEach { assertEquals("", repository.cardNumber(it)) }
     }
 
-    @Test
-    fun savingNumberWithoutDigitsClearsCard() {
-        repository.saveCardNumber(CardProvider.K_PLUSSA, "6006123456789012")
-        repository.saveCardNumber(CardProvider.K_PLUSSA, "  --  ")
-        assertEquals("", repository.cardNumber(CardProvider.K_PLUSSA))
-        assertFalse(store.values.containsKey("card_k_plussa"))
-    }
 
     @Test
     fun corruptStoredValuesAreSanitizedOnRead() {

@@ -33,22 +33,4 @@ object Tlv {
         require(value.size < 0x80) { "TLV value too long: ${value.size}" }
         return tagHex.hexToBytes() + value.size.toByte() + value
     }
-
-    /**
-     * Fills a data object list (tags and lengths, as in a PDOL) with values from [values] by tag,
-     * zero-padded or truncated to the requested length; tags without a value are sent as zeros.
-     */
-    fun fillDol(dol: ByteArray, values: Map<String, ByteArray>): ByteArray {
-        var out = ByteArray(0)
-        var i = 0
-        while (i < dol.size) {
-            val tagLen = if ((dol[i].toInt() and 0x1F) == 0x1F) 2 else 1
-            if (i + tagLen >= dol.size) break
-            val tag = dol.copyOfRange(i, i + tagLen).toHex()
-            val len = dol[i + tagLen].toInt() and 0xFF
-            out += (values[tag] ?: ByteArray(0)).copyOf(len)
-            i += tagLen + 1
-        }
-        return out
-    }
 }

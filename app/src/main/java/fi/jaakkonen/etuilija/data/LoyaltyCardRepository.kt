@@ -18,14 +18,8 @@ class LoyaltyCardRepository(private val prefs: SharedPreferences) {
     fun cardNumber(provider: CardProvider): String =
         CardNumbers.sanitize(prefs.getString(provider.storageKey, null).orEmpty())
 
-    /** Stores the digits of [number]; a number without digits removes the card. */
-    fun saveCardNumber(provider: CardProvider, number: String) {
-        val clean = CardNumbers.sanitize(number)
-        if (clean.isEmpty()) return removeCard(provider)
-        put(provider.storageKey, clean)
-    }
+    fun saveCardNumber(provider: CardProvider, number: String) = put(provider.storageKey, CardNumbers.sanitize(number))
 
-    /** Removes the card. */
     fun removeCard(provider: CardProvider) {
         put(provider.storageKey, null)
     }

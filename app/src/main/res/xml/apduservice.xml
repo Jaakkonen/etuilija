@@ -16,9 +16,5 @@
              2PAY.SYS.DDF01, so this does not interfere with Google Wallet. -->
         <aid-filter android:name="315041592E5359532E4444463031" />
 
-        <!-- K-Plussa Application Identifier (Kesko) -->
-        <aid-filter android:name="A0000007090100" />
-        <aid-filter android:name="A00000070901" />
-
     </aid-group>
 </host-apdu-service>

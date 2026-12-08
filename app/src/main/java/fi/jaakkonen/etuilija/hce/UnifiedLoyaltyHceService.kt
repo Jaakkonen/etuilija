@@ -41,7 +41,7 @@ class UnifiedLoyaltyHceService : HostApduService() {
     }
 
     override fun onDeactivated(reason: Int) {
-        Log.i(TAG, "HCE session deactivated (reason=$reason, app=${emulator.selectedApplication})")
+        Log.i(TAG, "HCE session deactivated (reason=$reason)")
         emulator.endSession()
     }
 
