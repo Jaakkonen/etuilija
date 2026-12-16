@@ -1,21 +1,21 @@
-Etuilija kokoaa ruokakauppojen kanta-asiakaskortit yhteen nopeaan sovellukseen.
+Etuilija kokoaa S-Etukortin, K-Plussa-kortin ja Lidl Plus -kortin yhteen nopeaan sovellukseen.
 
-<b>Näytä maksupäätteelle avaamatta sovellusta</b>
-• S-Etukortti ja K-Plussa: pidä puhelinta maksupäätteen lukijalla näyttö päällä. Etuilija vastaa lukijalle taustalla Google Lompakon rinnalla, joten mitään ei tarvitse avata ensin.
-• Lidl Plus: kassan QR-koodi näkyy hetkessä sovelluksesta tai suoraan pika-asetusten ruudusta.
+<b>Kassalla</b>
+• S-Etukortti ja K-Plussa: pidä puhelinta maksupäätteen lukijalla näyttö päällä. Sovellusta ei tarvitse avata.
+• Lidl Plus: näytä kassan QR-koodi sovelluksesta tai suoraan pika-asetusten ruudusta.
 
-<b>Lisää kortit haluamallasi tavalla</b>
-• Näytä fyysistä S-Etukorttia tai K-Plussa-korttia puhelimen takaosaan
+<b>Korttien lisääminen</b>
+• Kirjoita numero
 • Skannaa viivakoodi tai QR-koodi kameralla
-• Valitse kuvakaappaus tai valokuva, ja Etuilija lukee koodin tai numeron
+• Valitse kuvakaappaus tai valokuva, niin Etuilija etsii siitä koodin tai numeron
+• S-Etukortti: lue kortti NFC:llä
 
 <b>Yksinkertainen ja yksityinen</b>
-• Sovelluksella ei ole internet-oikeutta. Korttinumerosi pysyvät puhelimessasi.
-• Ei mainoksia, ei seurantaa, ei tiliä
+• Ei internet-oikeutta, ei mainoksia, ei tiliä
+• Etuilija antaa korttinumeron vain NFC-lukijalle, jolle näytät puhelinta, tai näyttää sen QR-koodina
 • Suomeksi ja englanniksi
 • Järjestä kortit vetämällä
-• Avointa lähdekoodia Apache License 2.0 -lisenssillä: https://github.com/Jaakkonen/etuilija
 
-Korttien näyttäminen maksupäätteelle vaatii NFC:n ja kortin emuloinnin (HCE) tuen. Lidl Plus toimii kaikilla puhelimilla.
+S-Etukortin ja K-Plussan käyttö kassalla vaatii puhelimelta NFC:n ja kortin emuloinnin (HCE) tuen. Lidl Plus toimii ilman NFC:tä.
 
 Etuilija on itsenäinen sovellus, eikä se ole SOK:n / S-ryhmän, Keskon tai Lidlin tekemä, hyväksymä tai sponsoroima. S-Etukortti, K-Plussa ja Lidl Plus ovat omistajiensa tavaramerkkejä.
