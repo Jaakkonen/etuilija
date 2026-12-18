@@ -19,7 +19,7 @@ This is the maintainer's checklist for the Play Console. The store listing texts
 
 - Sign in at <https://play.google.com/console>. Without an account, sign up at <https://play.google.com/console/signup>: a personal account costs 25 USD once and needs identity, phone and Android device verification. Only Jaakko can do this.
 - A **personal** account created after 13 November 2023 must run a **closed test with at least 12 testers, opted in for 14 days**, before it can apply for production. What counts is the developer account's creation date, not the Google account's. Organization accounts and older accounts are exempt. Internal testing has no such requirement.
-- Create the app: name *Etuilija – Loyalty Cards*, default language English (United States), App, Free.
+- Create the app: name *Etuilija*, package `fi.jaakkonen.etuilija`, default language English (United States), App, Free, automatic protection (installer check) off.
 
 ## 2. App signing: reuse the GitHub release key
 
