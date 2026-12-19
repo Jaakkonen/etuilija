@@ -12,7 +12,7 @@ This is the maintainer's checklist for the Play Console. The store listing texts
 | 16 KB pages | The only native library, `libandroidx.graphics.path.so`, has 16 KB-aligned LOAD segments. |
 | Signing | The GitHub 1.9.0 (drag reorder) and 1.10.0 APKs share one certificate, SHA-256 `53:37:7E:BF:96:E9:61:40:…:36:17:3D`, so 1.9.0 updates to 1.10.0 in place. |
 | AAB | `app/build/outputs/bundle/release/app-release.aab`, built on 16 December from `0cc5617` and signed with the release key. Ready to upload. |
-| Repository | **Private.** Every link to `github.com/Jaakkonen/etuilija` 404s for the public: the privacy policy URL, the About dialog's repo link, and PRIVACY.md's issues and history links. |
+| Repository | **Public** since 19 December 2026, so the privacy policy URL, the About dialog's repo link and PRIVACY.md's issues and history links all resolve. |
 | Developer account | Personal, created December 2026, so the 12-tester rule applies. On 16 December Play Console still required four verifications before it allows *Create app*: identity document, trader status, access to an Android device, and phone number. |
 
 ## 1. Developer account and creating the app
@@ -59,7 +59,7 @@ Every upload needs a versionCode Play hasn't seen. Codes used only on GitHub don
 
 | Section | Answer |
 |---|---|
-| Privacy policy | A public URL. See [Privacy policy hosting](#privacy-policy-hosting). |
+| Privacy policy | <https://github.com/Jaakkonen/etuilija/blob/main/PRIVACY.md> |
 | Ads | No ads |
 | App access | All functionality is available without special access |
 | Content rating | IARC questionnaire, category *Utility / Productivity*: no to every content question, giving *Everyone / PEGI 3* |
@@ -71,6 +71,8 @@ Every upload needs a versionCode Play hasn't seen. Codes used only on GitHub don
 | Data safety | See below |
 
 ### Data safety
+
+**Chosen on 19 December 2026: option A**, declaring ML Kit's data and pointing to its disclosure in PRIVACY.md.
 
 **What the app itself does.** Etuilija has no `INTERNET` permission, no accounts and no analytics. Card numbers are stored in `SharedPreferences` on the phone. They leave it only over NFC to a checkout reader, or as a QR code on screen, both at the user's request. Images are decoded on the phone (ZXing for codes, ML Kit for text), and the camera photo stays in the app's cache. By Play's definition, data that is only processed on the device is not collected.
 
@@ -87,27 +89,16 @@ Choose one:
 
 ### Privacy policy hosting
 
-Play needs an active, public, non-geofenced web page that isn't a PDF and that only you can edit. The repository doesn't have to be public. Ways to do it, simplest first:
+Play needs an active, public, non-geofenced web page that isn't a PDF and that only you can edit. The repository is public, so the policy URL is <https://github.com/Jaakkonen/etuilija/blob/main/PRIVACY.md>, and its commit history is the change log. Its contact is the listing's developer email, etuilija@lim.fi.
 
-1. **Public GitHub gist** with the PRIVACY.md text, for example `https://gist.github.com/Jaakkonen/<id>`. Free, nothing else becomes public, and the revision history is visible.
-2. **A small public repository with GitHub Pages**, for example `etuilija-site` → `https://jaakkonen.github.io/etuilija-site/privacy/`. There's room for a support page too.
-3. **GitHub Pages from the private repository.** On a paid personal plan (GitHub Pro), Pages can publish from a private repository and the site is public. On the free plan it can't.
-4. **An own domain**, for example a static page served from the Gollum cluster.
-
-Before hosting it apart from the repository, change three things in PRIVACY.md:
-
-- **Contact:** give the developer email from the store listing instead of GitHub issues.
-- **Changes:** drop the commit-history link, or point it at the gist or site history.
-- Update the "Last updated" date.
-
-When the URL is settled, consider a "Privacy policy" link in the About dialog. Play asks for the policy inside the app as well for apps that handle personal data. The About dialog's repo link, `REPO_URL` in `AboutDialog.kt`, also 404s while the repository is private.
+Consider a "Privacy policy" link in the About dialog. Play asks for the policy inside the app as well for apps that handle personal data.
 
 ## 6. Store listing
 
 Copy the texts from `fastlane/metadata/android/<language>/`: `title.txt` (at most 30 characters), `short_description.txt` (at most 80) and `full_description.txt`. Upload the `images/` folder: `icon.png` (512×512), `featureGraphic.png` (1024×500) and `phoneScreenshots/`.
 
-- Category: Shopping. Contact email: required, and shown publicly.
-- The description offers NFC reading for S-Etukortti only: plastic Plussa cards have no chip (see `PlussaCardReader`). It also leaves out the source code link while the repository is private.
+- Category: Shopping. Contact email: etuilija@lim.fi, shown publicly.
+- The description offers NFC reading for S-Etukortti only: plastic Plussa cards have no chip (see `PlussaCardReader`).
 - The listing names S-Etukortti, K-Plussa and Lidl Plus only to describe compatibility, and ends with a non-affiliation statement. Keep store names and logos out of the title, the icon and the screenshots' framing. Brand names in the short description are the most likely reason for a metadata or impersonation rejection. If review objects, move them out of the short description.
 - The screenshots are English, cropped to 540×1080 from an emulator without NFC, so the wallet shows "NFC emulation not available". `fi-FI/images/phoneScreenshots/` is empty, so Play shows the English ones. Replace them with real-phone screenshots in both languages before the closed test. Use dummy card numbers, and crop 20:9 screenshots to at most 2:1.
 
@@ -139,7 +130,7 @@ This needs a real NFC phone with Google Play services, and ideally a second NFC 
 | Build the AAB from `v1.10.0` (section 3) | Done 16 December |
 | Internal test: email list, upload the AAB and mapping, roll out, install on own phone | Jaakko |
 | Section 8 QA on a real phone | Jaakko |
-| Decide on Data safety A or B; pick privacy policy hosting and publish it | Jaakko |
+| Data safety: option A; privacy policy in the public repository (done 19 December) | Jaakko |
 | Review the listing texts, take real screenshots (section 6), fill in App content | Jaakko, with drafts from an agent |
 | Closed test with 12 or more testers for 14 days, if the rule applies; then apply for production | Jaakko |
 | Developer verification for GitHub APKs (section 7) | Jaakko |

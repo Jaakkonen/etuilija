@@ -1,6 +1,6 @@
 # Privacy policy
 
-*Last updated: 8 December 2026*
+*Last updated: 19 December 2026*
 
 Etuilija is a loyalty card wallet developed by Jaakko Sirén as an open source hobby project. This policy covers the Etuilija Android app.
 
@@ -33,4 +33,4 @@ Changes to this policy are published in this file in the project repository, whe
 
 ## Contact
 
-Open an issue at <https://github.com/Jaakkonen/etuilija/issues>.
+Email <etuilija@lim.fi>, or open an issue at <https://github.com/Jaakkonen/etuilija/issues>.
