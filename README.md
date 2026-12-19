@@ -15,9 +15,9 @@ Etuilija supports importing your existing loyalty cards via tapping them on your
 Touch and hold a card, then drag it to reorder the wallet. Move up and Move down are also available in each card’s menu.
 
 <p align="center">
-  <img src="docs/screenshots/wallet.png" width="30%" alt="Wallet">&nbsp;
-  <img src="docs/screenshots/edit.png" width="30%" alt="Editing a card">&nbsp;
-  <img src="docs/screenshots/qr.png" width="30%" alt="Lidl Plus QR code">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="30%" alt="Wallet">&nbsp;
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="30%" alt="Editing a card">&nbsp;
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="30%" alt="Lidl Plus QR code">
 </p>
 
 ## Privacy
