@@ -44,7 +44,7 @@ object CardNumbers {
 
     /**
      * Finds a valid card number in OCR text, where the number is usually printed in groups
-     * ("703240 9001234 56 7") next to unrelated digits such as the clock or an app version.
+     * ("703240 1234567 89 6") next to unrelated digits such as the clock or an app version.
      * Each line is tried whole (digits joined) and then run by run; nothing is guessed, so this
      * returns null unless a candidate validates for [provider].
      */

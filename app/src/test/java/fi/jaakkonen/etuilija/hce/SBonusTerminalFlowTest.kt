@@ -16,7 +16,7 @@ import java.io.File
  */
 class SBonusTerminalFlowTest {
 
-    private val cards = mutableMapOf(CardProvider.S_BONUS to "60040712345678901")
+    private val cards = mutableMapOf(CardProvider.S_BONUS to "60040712345678904")
     private val reads = mutableListOf<CardProvider>()
     private val emulator = LoyaltyCardEmulator(cardNumber = { cards[it].orEmpty() }, onTerminalRead = { reads += it })
 
@@ -35,7 +35,7 @@ class SBonusTerminalFlowTest {
         assertEquals(emptyList<CardProvider>(), reads)
 
         // SFI 1: the card number, then "record not found" ends the file.
-        assertEquals("700CDF660960040712345678901F9000", send("00B2010C00"))
+        assertEquals("700CDF660960040712345678904F9000", send("00B2010C00"))
         assertEquals(listOf(CardProvider.S_BONUS), reads)
         assertEquals("6A83", send("00B2020C00"))
 
@@ -48,9 +48,9 @@ class SBonusTerminalFlowTest {
 
     @Test
     fun eighteenDigitNumberFillsTheRecord() {
-        cards[CardProvider.S_BONUS] = "600407123456789012"
+        cards[CardProvider.S_BONUS] = "600407123456789011"
         send(selectBonus)
-        assertEquals("700CDF66096004071234567890129000", send("00B2010C00"))
+        assertEquals("700CDF66096004071234567890119000", send("00B2010C00"))
     }
 
     @Test

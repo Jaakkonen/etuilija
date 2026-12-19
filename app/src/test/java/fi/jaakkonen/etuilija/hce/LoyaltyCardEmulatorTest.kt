@@ -12,8 +12,8 @@ import org.junit.Test
 class LoyaltyCardEmulatorTest {
 
     private val cards = mutableMapOf(
-        CardProvider.S_BONUS to "600407123456789012",
-        CardProvider.K_PLUSSA to "6006123456789012",
+        CardProvider.S_BONUS to "600407123456789011",
+        CardProvider.K_PLUSSA to "6006123456789016",
     )
     private val reads = mutableListOf<CardProvider>()
     private val emulator = LoyaltyCardEmulator(cardNumber = { cards[it].orEmpty() }, onTerminalRead = { reads += it })
@@ -73,8 +73,8 @@ class LoyaltyCardEmulatorTest {
     @Test
     fun editsApplyFromTheNextCommand() {
         send(selectBonus)
-        cards[CardProvider.S_BONUS] = "600499999999999999"
-        assertEquals("700CDF6609600499999999999999" + "9000", send("00B2010C00"))
+        cards[CardProvider.S_BONUS] = "600499999999999996"
+        assertEquals("700CDF6609600499999999999996" + "9000", send("00B2010C00"))
     }
 
     @Property(tries = 2000)

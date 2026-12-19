@@ -7,7 +7,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 
 /**
  * VisualTransformation that formats digit strings into 4-digit spaced chunks:
- * e.g. "600407123456789012" -> "6004 0712 3456 7890 12"
+ * e.g. "600407123456789011" -> "6004 0712 3456 7890 11"
  */
 class CardNumberVisualTransformation(private val chunkSize: Int = 4) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
@@ -53,8 +53,8 @@ object CardFormatter {
     fun maskCardNumber(number: String): String {
         val clean = number.filter { it in '0'..'9' }
         if (clean.length <= 10) return formatDisplay(clean)
-        // Always three even groups ("7758 •••• 9012"): masking digit-for-digit left odd-length
-        // groups like "••90 12" whose bullets and digits never lined up.
+        // Always three even groups ("7712 •••• 3450"): masking digit-for-digit left odd-length
+        // groups like "••34 50" whose bullets and digits never lined up.
         return listOf(clean.take(4), MASK_CHAR.toString().repeat(4), clean.takeLast(4)).joinToString(" ")
     }
 }

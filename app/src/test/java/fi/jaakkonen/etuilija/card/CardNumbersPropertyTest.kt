@@ -27,7 +27,7 @@ class CardNumbersPropertyTest {
 
     @Property
     fun plussaMobileCardNumbersAreAccepted(@ForAll @NumericChars @StringLength(min = 4, max = 10) rest: String) {
-        // Plussa-mobiilikortti numbers look like "703240 9001234 56 7" and fit the 16-digit NFC record.
+        // Plussa-mobiilikortti numbers look like "703240 1234567 89 6" and fit the 16-digit NFC record.
         assertTrue(CardNumbers.isValid(CardProvider.K_PLUSSA, "703240$rest"))
     }
 
@@ -65,25 +65,25 @@ class CardNumbersPropertyTest {
     fun checkReportsSpecificReasons() {
         assertEquals(CardValidation.EMPTY, CardNumbers.check(CardProvider.S_BONUS, "abc"))
         assertEquals(CardValidation.INVALID_PREFIX, CardNumbers.check(CardProvider.S_BONUS, "7"))
-        assertEquals(CardValidation.INVALID_PREFIX, CardNumbers.check(CardProvider.K_PLUSSA, "5006123456789012"))
+        assertEquals(CardValidation.INVALID_PREFIX, CardNumbers.check(CardProvider.K_PLUSSA, "5006123456789018"))
         assertEquals(CardValidation.TOO_SHORT, CardNumbers.check(CardProvider.S_BONUS, "6004"))
         assertEquals(CardValidation.TOO_SHORT, CardNumbers.check(CardProvider.LIDL_PLUS, "77123"))
         // A partially typed prefix is not an error yet
         assertEquals(CardValidation.TOO_SHORT, CardNumbers.check(CardProvider.S_BONUS, "60"))
-        assertEquals(CardValidation.VALID, CardNumbers.check(CardProvider.S_BONUS, "600407123456789012"))
+        assertEquals(CardValidation.VALID, CardNumbers.check(CardProvider.S_BONUS, "600407123456789011"))
         // S-Etukortti app barcodes carry 17 digits.
-        assertEquals(CardValidation.VALID, CardNumbers.check(CardProvider.S_BONUS, "60040712345678901"))
-        assertEquals(CardValidation.VALID, CardNumbers.check(CardProvider.K_PLUSSA, "703240 9001234 56 7"))
+        assertEquals(CardValidation.VALID, CardNumbers.check(CardProvider.S_BONUS, "60040712345678904"))
+        assertEquals(CardValidation.VALID, CardNumbers.check(CardProvider.K_PLUSSA, "703240 1234567 89 6"))
     }
 
     @Example
     fun extractsCardNumberFromNoisyBarcodeContent() {
-        assertEquals("600407123456789012",
-            CardNumbers.fromBarcode(CardProvider.S_BONUS, "6004 0712 3456 7890 12"))
-        assertEquals("771234567890123456",
-            CardNumbers.fromBarcode(CardProvider.LIDL_PLUS, "https://lidl.example/c?id=771234567890123456&v=2"))
-        assertEquals("6006123456789012",
-            CardNumbers.fromBarcode(CardProvider.K_PLUSSA, "ID:42;CARD:6006123456789012"))
+        assertEquals("600407123456789011",
+            CardNumbers.fromBarcode(CardProvider.S_BONUS, "6004 0712 3456 7890 11"))
+        assertEquals("771234567890123450",
+            CardNumbers.fromBarcode(CardProvider.LIDL_PLUS, "https://lidl.example/c?id=771234567890123450&v=2"))
+        assertEquals("6006123456789016",
+            CardNumbers.fromBarcode(CardProvider.K_PLUSSA, "ID:42;CARD:6006123456789016"))
         assertNull(CardNumbers.fromBarcode(CardProvider.LIDL_PLUS, "no digits here"))
         // Invalid content still yields the longest digit run for the user to correct.
         assertEquals("12345", CardNumbers.fromBarcode(CardProvider.LIDL_PLUS, "a1b12345c"))
@@ -92,8 +92,8 @@ class CardNumbersPropertyTest {
     @Example
     fun extractsGroupedNumberFromOcrText() {
         // Text as recognised from a Plussa-mobiilikortti screenshot.
-        val ocr = "22:08\nPlussa-mobiilikorttisi\nMOBIILIKORTTISI NUMERO\n703240 9001234 56 7\nVersio 2.4.4"
-        assertEquals("7032409001234567", CardNumbers.fromText(CardProvider.K_PLUSSA, ocr))
+        val ocr = "22:08\nPlussa-mobiilikorttisi\nMOBIILIKORTTISI NUMERO\n703240 1234567 89 6\nVersio 2.4.4"
+        assertEquals("7032401234567896", CardNumbers.fromText(CardProvider.K_PLUSSA, ocr))
         // Unrelated digits are never glued into a number.
         assertNull(CardNumbers.fromText(CardProvider.K_PLUSSA, "22:08 LTE 6\nVersio 2.4.4"))
         assertNull(CardNumbers.fromText(CardProvider.S_BONUS, ocr))

@@ -22,11 +22,11 @@ class WalletViewModelTest {
 
     @Test
     fun loadsSavedCardsInStoredOrder() {
-        repository.saveCardNumber(CardProvider.K_PLUSSA, "6006123456789012")
+        repository.saveCardNumber(CardProvider.K_PLUSSA, "6006123456789016")
         repository.saveCardOrder(listOf(CardProvider.LIDL_PLUS, CardProvider.K_PLUSSA, CardProvider.S_BONUS))
         val vm = viewModel()
         assertEquals(listOf(CardProvider.LIDL_PLUS, CardProvider.K_PLUSSA, CardProvider.S_BONUS), vm.s.cards.map { it.provider })
-        assertEquals("6006123456789012", vm.s.card(CardProvider.K_PLUSSA).number)
+        assertEquals("6006123456789016", vm.s.card(CardProvider.K_PLUSSA).number)
         assertTrue(vm.s.hasNfcCard)
     }
 
@@ -34,13 +34,13 @@ class WalletViewModelTest {
     fun editAndSaveValidNumber() {
         val vm = viewModel()
         vm.startEditing(CardProvider.S_BONUS)
-        vm.updateDraft("6004 0712 3456 7890 12")
-        assertEquals("600407123456789012", vm.s.editor?.draft)
+        vm.updateDraft("6004 0712 3456 7890 11")
+        assertEquals("600407123456789011", vm.s.editor?.draft)
         assertTrue(vm.s.editor!!.canSave)
         vm.save()
         assertNull(vm.s.editor)
-        assertEquals("600407123456789012", vm.s.card(CardProvider.S_BONUS).number)
-        assertEquals("600407123456789012", repository.cardNumber(CardProvider.S_BONUS))
+        assertEquals("600407123456789011", vm.s.card(CardProvider.S_BONUS).number)
+        assertEquals("600407123456789011", repository.cardNumber(CardProvider.S_BONUS))
         assertEquals(R.string.msg_card_saved, vm.s.message?.text)
         assertEquals(MessageKind.SUCCESS, vm.s.message?.kind)
     }
@@ -66,20 +66,20 @@ class WalletViewModelTest {
 
     @Test
     fun cancelKeepsSavedNumber() {
-        repository.saveCardNumber(CardProvider.LIDL_PLUS, "771234567890123456")
+        repository.saveCardNumber(CardProvider.LIDL_PLUS, "771234567890123450")
         val vm = viewModel()
         vm.startEditing(CardProvider.LIDL_PLUS)
-        assertEquals("771234567890123456", vm.s.editor?.draft)
+        assertEquals("771234567890123450", vm.s.editor?.draft)
         assertFalse("Unchanged number cannot be saved again", vm.s.editor!!.canSave)
         vm.updateDraft("1")
         vm.cancelEditing()
         assertNull(vm.s.editor)
-        assertEquals("771234567890123456", vm.s.card(CardProvider.LIDL_PLUS).number)
+        assertEquals("771234567890123450", vm.s.card(CardProvider.LIDL_PLUS).number)
     }
 
     @Test
     fun deleteAndUndo() {
-        repository.saveCardNumber(CardProvider.LIDL_PLUS, "771234567890123456")
+        repository.saveCardNumber(CardProvider.LIDL_PLUS, "771234567890123450")
         val vm = viewModel()
         vm.requestLidlQr()
         assertTrue(vm.s.showLidlQr)
@@ -88,18 +88,18 @@ class WalletViewModelTest {
         assertEquals("", repository.cardNumber(CardProvider.LIDL_PLUS))
         assertEquals(MessageAction.UNDO_DELETE, vm.s.message?.action)
         vm.undoDelete()
-        assertEquals("771234567890123456", repository.cardNumber(CardProvider.LIDL_PLUS))
-        assertEquals("771234567890123456", vm.s.card(CardProvider.LIDL_PLUS).number)
+        assertEquals("771234567890123450", repository.cardNumber(CardProvider.LIDL_PLUS))
+        assertEquals("771234567890123450", vm.s.card(CardProvider.LIDL_PLUS).number)
         // Undo is single-use.
         vm.delete(CardProvider.LIDL_PLUS)
         vm.undoDelete()
         vm.undoDelete()
-        assertEquals("771234567890123456", vm.s.card(CardProvider.LIDL_PLUS).number)
+        assertEquals("771234567890123450", vm.s.card(CardProvider.LIDL_PLUS).number)
     }
 
     @Test
     fun deletingTheEditedCardClosesTheEditor() {
-        repository.saveCardNumber(CardProvider.LIDL_PLUS, "771234567890123456")
+        repository.saveCardNumber(CardProvider.LIDL_PLUS, "771234567890123450")
         val vm = viewModel()
         vm.startEditing(CardProvider.LIDL_PLUS)
         vm.delete(CardProvider.LIDL_PLUS)
@@ -125,8 +125,8 @@ class WalletViewModelTest {
 
     @Test
     fun moveReordersConfiguredCardsAndPersists() {
-        repository.saveCardNumber(CardProvider.LIDL_PLUS, "771234567890123456")
-        repository.saveCardNumber(CardProvider.K_PLUSSA, "7032409001234567")
+        repository.saveCardNumber(CardProvider.LIDL_PLUS, "771234567890123450")
+        repository.saveCardNumber(CardProvider.K_PLUSSA, "7032401234567896")
         val vm = viewModel()
         assertEquals(listOf(CardProvider.LIDL_PLUS, CardProvider.K_PLUSSA), vm.s.configuredCards.map { it.provider })
         // K-Plussa jumps over the hidden, unconfigured S-Etukortti in a single step.
@@ -143,9 +143,9 @@ class WalletViewModelTest {
     @Test
     fun scannedNumberGoesToDraftNotStorage() {
         val vm = viewModel()
-        vm.onScanResult(CardProvider.LIDL_PLUS, ScanResult.Decoded("771234567890123456"))
+        vm.onScanResult(CardProvider.LIDL_PLUS, ScanResult.Decoded("771234567890123450"))
         assertEquals(CardProvider.LIDL_PLUS, vm.s.editor?.provider)
-        assertEquals("771234567890123456", vm.s.editor?.draft)
+        assertEquals("771234567890123450", vm.s.editor?.draft)
         assertEquals("", repository.cardNumber(CardProvider.LIDL_PLUS))
         assertEquals(R.string.msg_scan_review, vm.s.message?.text)
     }
@@ -171,8 +171,8 @@ class WalletViewModelTest {
         vm.onScanResult(CardProvider.K_PLUSSA, ScanResult.TextRecognized("12:00\nVersio 2.4.4"))
         assertEquals(R.string.msg_no_number, vm.s.message?.text)
         assertNull(vm.s.editor)
-        vm.onScanResult(CardProvider.K_PLUSSA, ScanResult.TextRecognized("NUMERO\n703240 9001234 56 7"))
-        assertEquals("7032409001234567", vm.s.editor?.draft)
+        vm.onScanResult(CardProvider.K_PLUSSA, ScanResult.TextRecognized("NUMERO\n703240 1234567 89 6"))
+        assertEquals("7032401234567896", vm.s.editor?.draft)
         assertEquals(R.string.msg_ocr_review, vm.s.message?.text)
         assertEquals("", repository.cardNumber(CardProvider.K_PLUSSA))
         vm.onScanResult(CardProvider.K_PLUSSA, ScanResult.OcrDownloading)
@@ -231,11 +231,11 @@ class WalletViewModelTest {
         val vm = viewModel().readingCard(CardProvider.S_BONUS)
         assertEquals(CardProvider.S_BONUS, vm.s.cardReadRequest)
 
-        vm.onCardTapped(PhysicalCard(CardProvider.S_BONUS, "600407123456789012"))
+        vm.onCardTapped(PhysicalCard(CardProvider.S_BONUS, "600407123456789011"))
         assertNull(vm.s.cardReadRequest)
         assertNull(vm.s.editor)
-        assertEquals("600407123456789012", vm.s.card(CardProvider.S_BONUS).number)
-        assertEquals("600407123456789012", repository.cardNumber(CardProvider.S_BONUS))
+        assertEquals("600407123456789011", vm.s.card(CardProvider.S_BONUS).number)
+        assertEquals("600407123456789011", repository.cardNumber(CardProvider.S_BONUS))
         assertEquals(R.string.msg_card_saved, vm.s.message?.text)
     }
 
@@ -260,8 +260,8 @@ class WalletViewModelTest {
     @Test
     fun cardTapWithoutARequestIsIgnored() {
         val vm = viewModel()
-        vm.onCardTapped(PhysicalCard(CardProvider.S_BONUS, "600407123456789012"))
-        vm.onCardTapped(PhysicalCard(CardProvider.K_PLUSSA, "7032401234567890"))
+        vm.onCardTapped(PhysicalCard(CardProvider.S_BONUS, "600407123456789011"))
+        vm.onCardTapped(PhysicalCard(CardProvider.K_PLUSSA, "7032401234567896"))
         assertEquals("", repository.cardNumber(CardProvider.S_BONUS))
         assertEquals("", repository.cardNumber(CardProvider.K_PLUSSA))
         assertNull(vm.s.message)
@@ -270,7 +270,7 @@ class WalletViewModelTest {
     @Test
     fun cardForAnotherProgrammeIsRefused() {
         val vm = viewModel().readingCard(CardProvider.K_PLUSSA)
-        vm.onCardTapped(PhysicalCard(CardProvider.S_BONUS, "600407123456789012"))
+        vm.onCardTapped(PhysicalCard(CardProvider.S_BONUS, "600407123456789011"))
         assertEquals("", repository.cardNumber(CardProvider.S_BONUS))
         assertEquals(R.string.msg_k_card_read_failed, vm.s.message?.text)
         assertEquals(CardProvider.K_PLUSSA, vm.s.cardReadRequest)
@@ -287,10 +287,10 @@ class WalletViewModelTest {
         val vm = viewModel().readingCard(CardProvider.K_PLUSSA)
         assertEquals(CardProvider.K_PLUSSA, vm.s.cardReadRequest)
 
-        vm.onCardTapped(PhysicalCard(CardProvider.K_PLUSSA, "7032401234567890"))
+        vm.onCardTapped(PhysicalCard(CardProvider.K_PLUSSA, "7032401234567896"))
         assertNull(vm.s.cardReadRequest)
-        assertEquals("7032401234567890", vm.s.card(CardProvider.K_PLUSSA).number)
-        assertEquals("7032401234567890", repository.cardNumber(CardProvider.K_PLUSSA))
+        assertEquals("7032401234567896", vm.s.card(CardProvider.K_PLUSSA).number)
+        assertEquals("7032401234567896", repository.cardNumber(CardProvider.K_PLUSSA))
         assertEquals(R.string.msg_card_saved, vm.s.message?.text)
     }
 

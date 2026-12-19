@@ -26,8 +26,8 @@ class CardFormatterPropertyTest {
 
     @Example
     fun masksRealWorldLengths() {
-        assertEquals("7758 •••• 9012", CardFormatter.maskCardNumber("775800123456789012"))
-        assertEquals("6004 •••• 8901", CardFormatter.maskCardNumber("60040712345678901"))
+        assertEquals("7712 •••• 3450", CardFormatter.maskCardNumber("771234567890123450"))
+        assertEquals("6004 •••• 8904", CardFormatter.maskCardNumber("60040712345678904"))
     }
 
     @Property

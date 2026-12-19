@@ -8,7 +8,7 @@ import fi.jaakkonen.etuilija.nfc.apdu.toHex
 class FakeSEtukortti(
     private val fci: String = "6F188407A0000003790000A50D5005424F4E55539F38039F1A029000",
     private val records: Map<Pair<Int, Int>, String> = mapOf(
-        (1 to 1) to "700CDF66096004071234567890129000",
+        (1 to 1) to "700CDF66096004071234567890119000",
         (3 to 1) to "7017DF741401010000000000000000000000000000000000009000",
     ),
 ) : CardChannel {
@@ -30,6 +30,6 @@ class FakeSEtukortti(
     }
 
     companion object {
-        const val NUMBER = "600407123456789012"
+        const val NUMBER = "600407123456789011"
     }
 }

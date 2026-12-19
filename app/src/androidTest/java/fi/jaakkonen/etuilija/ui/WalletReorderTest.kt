@@ -119,8 +119,8 @@ class WalletReorderTest {
     }
 
     private fun showWallet(height: Dp = Dp.Unspecified): WalletViewModel {
-        repository.saveCardNumber(CardProvider.LIDL_PLUS, "771234567890123456")
-        repository.saveCardNumber(CardProvider.S_BONUS, "600407123456789012")
+        repository.saveCardNumber(CardProvider.LIDL_PLUS, "771234567890123450")
+        repository.saveCardNumber(CardProvider.S_BONUS, "600407123456789011")
         val wallet = viewModel()
         compose.setContent {
             EtuilijaTheme {

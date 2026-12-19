@@ -69,19 +69,19 @@ class PlussaTerminalFlowTest {
     @Test
     fun terminalReadsTheMobileCardNumberFromThePseDirectory() {
         for (command in selectPse) {
-            val response = tap("7032401234567890", command)
+            val response = tap("7032401234567896", command)
             assertEquals("9000", response.takeLast(2).toByteArray().toHex())
             val body = response.copyOf(response.size - 2)
             // The whole body is exactly one 6F template.
             assertEquals(body.size - 2, body[1].toInt())
             assertEquals("1PAY.SYS.DDF01", String(find(body, "6F", "84"), Charsets.US_ASCII))
-            assertEquals("7032401234567890", find(body, "6F", "A5", "BF0C", "DF4A").toHex())
+            assertEquals("7032401234567896", find(body, "6F", "A5", "BF0C", "DF4A").toHex())
         }
     }
 
     @Test
     fun answerIsByteForByteTheOfficialAppsAnswer() {
-        for (number in listOf("7032401234567890", "7032409001234567", "6006123456789012")) {
+        for (number in listOf("7032401234567896", "6006123456789016")) {
             assertEquals(officialResponse(number).toHex(), tap(number).toHex())
         }
     }
@@ -104,7 +104,7 @@ class PlussaTerminalFlowTest {
 
     @Test
     fun numberTypedWithSpacesIsSentWithoutThem() {
-        assertEquals(officialResponse("7032401234567890").toHex(), tap("703240 1234567 89 0").toHex())
+        assertEquals(officialResponse("7032401234567896").toHex(), tap("703240 1234567 89 6").toHex())
     }
 
     @Test
@@ -114,7 +114,7 @@ class PlussaTerminalFlowTest {
 
     @Test
     fun aSecondTapInTheSameSessionStillAnswers() {
-        val emulator = LoyaltyCardEmulator(cardNumber = { "7032401234567890" })
+        val emulator = LoyaltyCardEmulator(cardNumber = { "7032401234567896" })
         val first = emulator.process(selectPse[0].hexToBytes()).toHex()
         emulator.endSession()
         assertEquals(first, emulator.process(selectPse[0].hexToBytes()).toHex())

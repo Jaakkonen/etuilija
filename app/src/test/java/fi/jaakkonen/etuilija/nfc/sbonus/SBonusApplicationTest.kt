@@ -10,8 +10,8 @@ class SBonusApplicationTest {
 
     @Test
     fun cardNumberRecordIsBcdPaddedWithF() {
-        assertEquals("700CDF6609" + "6004071234FFFFFFFF" + "9000", SBonusApplication.cardNumberRecord("6004071234").toHex())
-        assertEquals("700CDF6609" + "600407123456789012" + "9000", SBonusApplication.cardNumberRecord("600407123456789012").toHex())
+        assertEquals("700CDF6609" + "6004071236FFFFFFFF" + "9000", SBonusApplication.cardNumberRecord("6004071236").toHex())
+        assertEquals("700CDF6609" + "600407123456789011" + "9000", SBonusApplication.cardNumberRecord("600407123456789011").toHex())
     }
 
     @Test

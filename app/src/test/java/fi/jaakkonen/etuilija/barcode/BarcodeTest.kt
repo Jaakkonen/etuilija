@@ -9,7 +9,7 @@ class BarcodeTest {
 
     @Test
     fun testGenerateAndDecodeQrMatrix() {
-        val testPayload = "771234567890123456"
+        val testPayload = "771234567890123450"
         val bitMatrix = QrEncoder.encode(testPayload, 300)
         assertNotNull("Generated QR BitMatrix should not be null", bitMatrix)
 
@@ -44,7 +44,7 @@ class BarcodeTest {
 
     @Test
     fun nativeSizeMatrixHasOneCellPerModuleWithQuietZone() {
-        val matrix = QrEncoder.encode("771234567890123456")!!
+        val matrix = QrEncoder.encode("771234567890123450")!!
         // Version 1 QR (21 modules) + 2 * 4 quiet zone
         assertEquals(29, matrix.width)
         assertEquals(matrix.width, matrix.height)
@@ -56,9 +56,9 @@ class BarcodeTest {
 
     @Test
     fun decodesInvertedQrCodes() {
-        val matrix = QrEncoder.encode("771234567890123456")!!
+        val matrix = QrEncoder.encode("771234567890123450")!!
         val (pixels, w, h) = render(matrix, scale = 6, invert = true)
-        assertEquals("771234567890123456", BarcodeDecoder.decode(pixels, w, h))
+        assertEquals("771234567890123450", BarcodeDecoder.decode(pixels, w, h))
     }
 
     @Test

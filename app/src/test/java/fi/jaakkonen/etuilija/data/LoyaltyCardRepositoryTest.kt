@@ -11,12 +11,12 @@ class LoyaltyCardRepositoryTest {
 
     @Test
     fun savesSanitizedNumbersUnderStableKeys() {
-        repository.saveCardNumber(CardProvider.S_BONUS, "6004 07-12 3456")
-        assertEquals("6004071234 56".replace(" ", ""), repository.cardNumber(CardProvider.S_BONUS))
+        repository.saveCardNumber(CardProvider.S_BONUS, "6004 07-12 3451")
+        assertEquals("600407123451", repository.cardNumber(CardProvider.S_BONUS))
         // Keys must stay compatible with data written by earlier versions.
         assertEquals(setOf("card_s_bonus"), store.values.keys)
-        repository.saveCardNumber(CardProvider.K_PLUSSA, "6006123456789012")
-        repository.saveCardNumber(CardProvider.LIDL_PLUS, "771234567890123456")
+        repository.saveCardNumber(CardProvider.K_PLUSSA, "6006123456789016")
+        repository.saveCardNumber(CardProvider.LIDL_PLUS, "771234567890123450")
         repository.saveCardOrder(CardOrder.DEFAULT)
         assertEquals(setOf("card_s_bonus", "card_k_plussa", "card_lidl_plus", "card_order"), store.values.keys)
     }
@@ -35,11 +35,11 @@ class LoyaltyCardRepositoryTest {
 
     @Test
     fun clearRemovesOnlyThatCard() {
-        repository.saveCardNumber(CardProvider.S_BONUS, "600407123456")
-        repository.saveCardNumber(CardProvider.LIDL_PLUS, "771234567890123456")
+        repository.saveCardNumber(CardProvider.S_BONUS, "600407123451")
+        repository.saveCardNumber(CardProvider.LIDL_PLUS, "771234567890123450")
         repository.removeCard(CardProvider.S_BONUS)
         assertEquals("", repository.cardNumber(CardProvider.S_BONUS))
-        assertEquals("771234567890123456", repository.cardNumber(CardProvider.LIDL_PLUS))
+        assertEquals("771234567890123450", repository.cardNumber(CardProvider.LIDL_PLUS))
     }
 
     @Test

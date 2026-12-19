@@ -18,7 +18,7 @@ class PlussaCardReaderTest {
 
     @Test
     fun readsTheNumberAnotherPhoneEmulates() {
-        for (number in listOf("7032401234567890", "6006123456789012")) {
+        for (number in listOf("7032401234567896", "6006123456789016")) {
             assertEquals(number, PlussaCardReader.read(plussaPhone(number)))
         }
     }
